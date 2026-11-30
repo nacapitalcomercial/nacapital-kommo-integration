@@ -330,6 +330,17 @@
       color: var(--muted);
       line-height: 1.38;
     }
+    .google-audit {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid #D8E4ED;
+      border-radius: 20px;
+      background: #F7FBFD;
+    }
+    .google-audit h3 { margin: 0 0 8px; font-size: 18px; }
+    .google-audit p { margin: 8px 0 14px; color: var(--muted); line-height: 1.5; }
+    .google-audit ul { margin: 14px 0 0; padding-left: 20px; line-height: 1.55; }
+    .google-audit li + li { margin-top: 8px; }
     .grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(360px, 0.76fr);
@@ -560,9 +571,9 @@
       <div class="eyebrow">NaCapital Meta</div>
       <h1>Painel de mídia NaCapital</h1>
       <p class="subtitle">
-        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Dados até 24/11/2026; não há sincronização automática.
+        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Base mensal até 24/11/2026, com recortes de 28 e 29/11 e auditoria em 30/11; não há sincronização automática.
       </p>
-      <p class="source-note">Meta Insights: 01/08/2026 a 24/11/2026 | Google Ads: 01/11/2026 a 24/11/2026 | Meta pago: 01/11/2026 a 24/11/2026 (export da conta) | Conta Meta: NaCapital (639101696622735) | Painel revisado em 24/11/2026.</p>
+      <p class="source-note">Meta Insights: 01/08/2026 a 24/11/2026 | Google Ads mensal: 01/11/2026 a 24/11/2026 | Recortes Meta e Google Ads: 28 e 29/11/2026 | Meta pago: 01/11/2026 a 24/11/2026 (export da conta) | Conta Meta: NaCapital (639101696622735) | Painel revisado em 30/11/2026.</p>
       <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>. Confira o período em cada conta; esta página não sincroniza em tempo real.</p>
     </div>
     <div class="filters" aria-label="Filtros do relatorio">
@@ -625,6 +636,27 @@
     </div>
     <div class="google-grid" id="google-ads-cards"></div>
     <p class="source-note" id="google-ads-source"></p><div id="google-ads-history"></div>
+    <div class="google-audit" id="google-ads-audit" hidden>
+      <h3>Recorte verificado: 28 e 29/11/2026</h3>
+      <p>Dados do Google Ads, no fuso de Brasília. Este recorte <strong>não está somado</strong> ao histórico mensal acima, que termina em 24/11.</p>
+      <table aria-label="Campanhas Google Ads em 28 e 29 de novembro">
+        <thead><tr><th>Campanha</th><th>Impressões</th><th>Cliques</th><th>Custo</th><th>Conversões Ads</th></tr></thead>
+        <tbody>
+          <tr><td>MVP, unidades anteriores</td><td>208</td><td>19</td><td>R$ 32,11</td><td>0</td></tr>
+          <tr><td>Codex, unidades anteriores</td><td>37</td><td>3</td><td>R$ 6,95</td><td>0</td></tr>
+          <tr><td>NC3, pré-venda Enseada do Suá</td><td>44</td><td>2</td><td>R$ 6,28</td><td>0</td></tr>
+          <tr><th>Total</th><th>289</th><th>24</th><th>R$ 45,34</th><th>0</th></tr>
+        </tbody>
+      </table>
+      <h3>Rastreamento e qualidade dos contatos, revisão em 30/11</h3>
+      <ul>
+        <li>Na NC3, as metas de lance foram reduzidas a <strong>Contatos</strong> e <strong>Leads de mensagens</strong>. Visitas à loja e sinais do YouTube foram retirados. O orçamento da NC3 permaneceu em R$ 35/dia; as duas campanhas antigas somam R$ 35/dia.</li>
+        <li>O Tag Assistant conectou ao site e encontrou o GTM. Nos cliques de teste do botão flutuante do WhatsApp, a tag GA4 antiga “Clique Wpp” não disparou: seu acionador exige a classe <code>qlwapp-toggle</code>, mas a variável de classe estava vazia. A conversão manual de WhatsApp no Ads usa outro caminho e segue com aviso; clique ou evento não confirma conversa iniciada.</li>
+        <li>Na lista de <strong>leads ativos</strong> do Kommo para 28–29/11, quatro conversas indicavam anúncio do Facebook e duas não tinham origem verificável. A consulta não incluiu necessariamente leads encerrados nem conversas fora do Kommo; nenhum contato foi atribuído ao Google sem evidência.</li>
+        <li>As consultas por Madison Office Tower, Victoria Office Tower, Premium Office e Petro Tower já constavam como negativas <strong>exatas</strong> na NC3. Nenhuma negativa ou lance foi alterado nesta revisão.</li>
+      </ul>
+      <p class="source-note">Fontes: Google Ads (campanhas, metas, negativas e conversões), Tag Assistant/GTM e Kommo, consultados em 30/11/2026. Dois cliques de teste abriram o WhatsApp sem envio de mensagem; não foram contabilizados como leads.</p>
+    </div>
   </section>
 
   <section class="cards" id="summary-cards"></section>
@@ -916,6 +948,7 @@ function renderManagement(data) {
 
 function renderGoogleAds(data) {
   const canUseGoogle = (data.channel === "Todos" || data.channel === "Pago") && data.campaign === "Todos";
+  byId("google-ads-audit").hidden = !canUseGoogle || (data.period !== "Todos" && data.period !== "Novembro 2026");
   const history = REPORT_DATA.googleAdsHistory || [];
   const rows = canUseGoogle
     ? history.filter((row) => data.period === "Todos" || row.period === data.period)
@@ -1131,7 +1164,3 @@ render();
 </script>
 </body>
 </html>
-
-
-
-
