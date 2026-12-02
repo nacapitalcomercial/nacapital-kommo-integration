@@ -1,12 +1,16 @@
-name: Sincronizar Meta Ads
+name: Sincronizar painel de midia
 
 on:
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "17 9,21 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: dashboard-sync
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -18,15 +22,24 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Consultar Meta Graph API
+      - name: Consultar Meta, Google Ads e Kommo
         env:
-          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN || secrets.SECRET_META }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           META_IG_USER_ID: "17841416711983429"
           META_AD_ACCOUNT_ID: "639101696622735"
-          META_GRAPH_VERSION: ${{ secrets.META_GRAPH_VERSION }}
-        run: node scripts/sync-meta-insights.mjs
+          GOOGLE_ADS_CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
+          GOOGLE_ADS_CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
+          GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
+          GOOGLE_ADS_DEVELOPER_TOKEN: ${{ secrets.GOOGLE_ADS_DEVELOPER_TOKEN }}
+          GOOGLE_ADS_CUSTOMER_ID: "4676155643"
+          GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+          KOMMO_SUBDOMAIN: "nacapital"
+          KOMMO_LONG_LIVED_TOKEN: ${{ secrets.KOMMO_LONG_LIVED_TOKEN }}
+          KOMMO_WHATSAPP_ORIGINS: ${{ vars.KOMMO_WHATSAPP_ORIGINS }}
+          KOMMO_WHATSAPP_SOURCE_IDS: ${{ vars.KOMMO_WHATSAPP_SOURCE_IDS }}
+        run: node scripts/sync-dashboard.mjs
 
       - name: Publicar se houver alteração
         run: |
@@ -34,5 +47,5 @@ jobs:
           git config user.email "automation@nacapital.work"
           git add docs/meta-ads-ultimo-mes/index.html
           git diff --cached --quiet && exit 0
-          git commit -m "Atualiza dados do Meta Ads"
+          git commit -m "Atualiza painel de midia via APIs"
           git push
