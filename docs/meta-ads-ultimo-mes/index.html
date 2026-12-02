@@ -571,10 +571,10 @@
       <div class="eyebrow">NaCapital Meta</div>
       <h1>Painel de mídia NaCapital</h1>
       <p class="subtitle">
-        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Base mensal de novembro atualizada em 30/11/2026; não há sincronização automática.
+        Métricas do perfil Instagram, das campanhas Meta, da conta Google Ads e das conversas recebidas no Kommo.
       </p>
-      <p class="source-note">Meta Insights Instagram: 01/11/2026 a 30/11/2026 | Google Ads mensal: 01/11/2026 a 30/11/2026 | Meta pago: 01/11/2026 a 30/11/2026 (export da conta) | Conta Meta: NaCapital (639101696622735) | Painel revisado em 30/11/2026.</p>
-      <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>. Confira o período em cada conta; esta página não sincroniza em tempo real.</p>
+      <p class="source-note" id="sync-summary">Base verificada em 30/11/2026. Conexões automáticas em configuração.</p>
+      <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a> · <a href="https://nacapital.kommo.com/chats/" target="_blank" rel="noopener noreferrer">Kommo</a>. Atualização programada; não é em tempo real.</p>
     </div>
     <div class="filters" aria-label="Filtros do relatorio">
       <label>Canal
@@ -672,9 +672,7 @@
       <span class="pill">Meta Ads</span>
     </div>
     <div id="paid-table"></div>
-    <p class="source-note">
-      Fonte de novembro: exportação de campanhas do Meta Ads Manager para a conta NaCapital, de 01 a 30/11/2026. As seis conversas são atribuídas pelo Meta; cliques no link não foram tratados como conversas.
-    </p>
+    <p class="source-note" id="paid-source-note">Fonte de novembro: exportação de campanhas do Meta Ads Manager, de 01 a 30/11/2026. Conversas atribuídas não são o total recebido no WhatsApp.</p>
   </section>
 </main>
 
@@ -732,6 +730,8 @@ function setupFilters() {
     ...REPORT_DATA.organicRows.map((row) => row.period),
     ...REPORT_DATA.paidRows.map((row) => row.period),
     ...REPORT_DATA.billingRows.map((row) => row.period),
+    ...(REPORT_DATA.googleAdsHistory || []).map((row) => row.period),
+    ...(REPORT_DATA.whatsappHistory || []).map((row) => row.period),
   ]).sort((left, right) => {
     const leftMonth = parseMonthPeriod(left);
     const rightMonth = parseMonthPeriod(right);
@@ -875,6 +875,9 @@ function renderManagement(data) {
   const paidSpend = financialSpend(data);
   const paidReachSum = sum(data.paid, "reach");
   const attributed = sum(conversationRows(data.paid), "results");
+  const whatsapp = data.period !== "Todos" && data.channel === "Todos" && data.campaign === "Todos"
+    ? (REPORT_DATA.whatsappHistory || []).find((row) => row.period === data.period)
+    : null;
   const profileReach = organicValue(data.organic, "Alcance");
   const previous = data.channel === "Todos" && data.campaign === "Todos" ? getPreviousReachTarget(data.period) : { value: 0, period: null, available: false };
   const operationalSum = profileReach + paidReachSum;
@@ -894,8 +897,8 @@ function renderManagement(data) {
       <small>Perfil e campanhas podem alcançar as mesmas pessoas; esta soma não é alcance deduplicado. Os meses podem ter recortes de dias diferentes.</small>
     ` },
     { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${formatMetric(profileReach)}</strong><small>O relatório consultado não isola alcance orgânico.</small>` },
-    { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${formatMetric(paidSpend, "currency")}</strong><small>Campanhas da conta exportadas de 01 a 30/11/2026.</small>` },
-    { className: "management-card", html: `<span>Conversas recebidas no WhatsApp</span><strong>—</strong><small>Total não conciliado. O Meta atribui ${formatMetric(attributed)} conversa(s) às campanhas no recorte; isso não é o total do WhatsApp.</small>` },
+    { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${formatMetric(paidSpend, "currency")}</strong><small>Campanhas da conta no recorte selecionado.</small>` },
+    { className: "management-card", html: `<span>Conversas recebidas no WhatsApp</span><strong>${whatsapp ? formatMetric(whatsapp.received_conversations) : "—"}</strong><small>${whatsapp ? "Conversas WhatsApp iniciadas no mês com mensagem externa, conforme Kommo. Não equivalem às conversas atribuídas pelo Meta." : `Total mensal não conciliado para este filtro. O Meta atribui ${formatMetric(attributed)} conversa(s) às campanhas; isso não é o total do WhatsApp.`}</small>` },
   ];
   byId("management-cards").replaceChildren(...cards.map((card) => {
     const div = document.createElement("article");
@@ -919,13 +922,13 @@ function renderGoogleAds(data) {
     spend_brl: acc.spend_brl + Number(row.spend_brl || 0),
   }), { clicks: 0, impressions: 0, conversions: 0, spend_brl: 0 });
   const periodLabel = data.period === "Todos"
-    ? (rows.length ? "Agosto a novembro de 2026" : "Todos os períodos")
+    ? (rows.length ? "Meses documentados" : "Todos os períodos")
     : data.period;
   byId("google-ads-period").textContent = hasGoogle
     ? `Período: ${periodLabel}`
     : "Sem dados Google Ads para o recorte selecionado";
   byId("google-ads-source").textContent = hasGoogle
-    ? `Fonte: Google Ads, conta 467-615-5643. Cliques, impressões, conversões e custo de novembro vêm da Visão geral da conta; meses anteriores usam os registros documentados. ${data.period === "Todos" ? "O total soma somente os meses documentados de agosto a novembro de 2026." : "O recorte corresponde exclusivamente ao mês selecionado."}`
+    ? `Fonte: Google Ads, conta 467-615-5643. ${data.period === "Todos" ? "O total soma somente os meses documentados nesta base." : "O recorte corresponde exclusivamente ao mês selecionado."} Confira a fonte de cada linha abaixo.`
     : data.campaign !== "Todos"
       ? "O filtro de campanha do Meta não possui correspondência de campanha Google Ads nesta base."
       : data.channel === "Organico"
@@ -1108,6 +1111,12 @@ function render() {
     data.campaign === "Todos" ? "Todas as campanhas" : data.campaign,
   ].join(" | ");
   byId("active-filter-label").textContent = filterLabel;
+  const checks = ["Meta Ads", "Meta Insights", "Google Ads", "Kommo"].map((source) => {
+    const last = REPORT_DATA.syncStatus?.[`${source}:${data.period}`];
+    return `${source}: ${last ? new Date(last).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "sem sincronização neste recorte"}`;
+  });
+  byId("sync-summary").textContent = `Atualização programada | ${checks.join(" | ")}`;
+  byId("paid-source-note").textContent = `Fonte Meta Ads: ${data.paid[0]?.source || "sem campanha no recorte"}. Conversas atribuídas pelo Meta não são o total recebido no WhatsApp.`;
   renderManagement(data);
   renderGoogleAds(data);
   renderCards(data);
