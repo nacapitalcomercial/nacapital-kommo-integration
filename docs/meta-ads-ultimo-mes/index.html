@@ -330,6 +330,17 @@
       color: var(--muted);
       line-height: 1.38;
     }
+    .click-snapshot {
+      margin: 20px 0;
+      padding: 18px 20px;
+      border: 1px solid #D8E4ED;
+      border-radius: 20px;
+      background: #F7FBFD;
+    }
+    .click-snapshot h3 { margin: 0 0 6px; font-size: 18px; }
+    .click-snapshot p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
+    .click-snapshot ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+    .click-snapshot strong { color: var(--navy); }
     .google-audit {
       margin-top: 20px;
       padding: 20px;
@@ -571,9 +582,9 @@
       <div class="eyebrow">NaCapital Meta</div>
       <h1>Painel de mídia NaCapital</h1>
       <p class="subtitle">
-        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Base mensal de novembro atualizada em 30/11/2026; não há sincronização automática.
+        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Base mensal de novembro atualizada em 30/11/2026; cliques das campanhas conferidos em 07/12/2026. Não há sincronização automática.
       </p>
-      <p class="source-note">Meta Insights Instagram: 01/11/2026 a 30/11/2026 | Google Ads mensal: 01/11/2026 a 30/11/2026 | Meta pago: 01/11/2026 a 30/11/2026 (export da conta) | Conta Meta: NaCapital (639101696622735) | Painel revisado em 30/11/2026.</p>
+      <p class="source-note">Base mensal: 01/11/2026 a 30/11/2026. Cliques das campanhas: 30/11/2026 a 07/12/2026, consulta parcial do dia 07/12. Os recortes não devem ser somados.</p>
       <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>. Confira o período em cada conta; esta página não sincroniza em tempo real.</p>
     </div>
     <div class="filters" aria-label="Filtros do relatorio">
@@ -621,29 +632,8 @@
     </table>
     <p class="source-note">O link do anúncio abre diretamente o WhatsApp, sem landing page. Clique no link indica tentativa de abrir a conversa; não comprova mensagem enviada, lead qualificado ou venda. O Meta otimiza e apresenta esta campanha por cliques no link, não por conversas iniciadas.</p>
     <p class="source-note">No acumulado, o anúncio Fachada Enseada recebeu 2.222 cliques e R$ 423,16 de gasto; Ambientes Enseada recebeu 42 cliques e R$ 9,66. A distribuição de verba foi muito desigual, portanto o volume isolado não comprova superioridade causal da fachada. O CPC semanal permaneceu em R$ 0,19, embora o CTR tenha ficado abaixo do acumulado.</p>
-    <p class="source-note">A <a href="#weekly-whatsapp-audit">auditoria do Kommo abaixo</a> reúne conversas de todas as origens: 14 contatos com ID de anúncio Meta entre 40 conversas novas no WhatsApp até 07/12 às 12h42. Esses 14 não podem ser atribuídos integralmente à NC3. Sem conciliação por ID de anúncio e qualificação, não há custo por conversa ou por venda confiável para esta campanha. Fonte: Meta Ads Manager, conta 639101696622735, fuso de São Paulo; leitura em 07/12/2026.</p>
+    <p class="source-note">Os cliques desta campanha não podem ser equiparados diretamente ao número de conversas novas no Kommo. Sem conciliação por ID de anúncio e qualificação, não há custo por conversa ou por venda confiável. Fonte: Meta Ads Manager, conta 639101696622735, fuso de São Paulo; leitura em 07/12/2026.</p>
   </section>
-
-
-  <section class="management-panel" id="weekly-whatsapp-audit" aria-label="Origem das conversas WhatsApp de 30 de novembro a 7 de dezembro">
-    <div class="management-head">
-      <div>
-        <div class="eyebrow">Atribuição no Kommo</div>
-        <h2>De onde vieram as conversas?</h2>
-        <p class="management-copy">Conversas novas no WhatsApp comercial de 30/11 a 07/12/2026, até 12h42. Fotografia separada dos totais mensais e dos resultados atribuídos pelo gerenciador de anúncios.</p>
-      </div>
-      <span class="management-period">Auditoria em 07/12</span>
-    </div>
-    <div class="management-grid">
-      <div class="management-card featured"><span>Conversas iniciadas</span><strong>40</strong><small>40 leads distintos, todos no canal WhatsApp.</small></div>
-      <div class="management-card"><span>Meta com ID do anúncio</span><strong>14</strong><small>Evidência técnica no lead. Inclui contatos não qualificados; não equivale a vendas.</small></div>
-      <div class="management-card"><span>Google citado</span><strong>1</strong><small>Origem relatada pelo contato e conferida em auditoria anterior; sem marcador Google no CRM.</small></div>
-      <div class="management-card"><span>Origem não comprovada</span><strong>23</strong><small>Sem UTM, ID de anúncio ou origem declarada suficiente. Não atribuir por suposição.</small></div>
-    </div>
-    <p class="management-copy" style="max-width: none; margin-top: 18px;">Outras duas conversas: uma marcada como indicação e uma retomada de lead antigo. Os 14 registros Meta se dividem entre quatro IDs de anúncio (8, 4, 1 e 1). O modelo Meta de Sala Privativa tem uma frase pronta, mas seu uso nesta amostra não foi confirmado. A origem técnica <em>waba</em> identifica o WhatsApp, não a campanha.</p>
-    <p class="management-copy" style="max-width: none; margin-top: 10px;">Nos 23 casos sem comprovação, há consultas comerciais sem rastreio, inclusive sala privativa e treinamento; também aparecem mensagens com aspecto de oferta de fornecedor ou assunto pessoal. A leitura integral das aberturas ficou pendente porque a sessão comercial do Kommo exigia login. Este bloco é uma fotografia auditada, não uma atualização automática nem um total de leads qualificados.</p>
-  </section>
-
 
   <section class="google-panel" aria-label="Indicadores Google Ads">
     <div class="google-head">
@@ -657,6 +647,15 @@
       <span class="google-period" id="google-ads-period">Google Ads</span>
     </div>
     <div class="google-grid" id="google-ads-cards"></div>
+    <div class="click-snapshot" aria-label="Cliques por campanha Google Ads de 30 de novembro a 7 de dezembro">
+      <h3>Cliques por campanha: 119</h3>
+      <p>Google Ads, 30/11 a 07/12/2026. Consulta parcial do dia 07/12; este recorte não substitui o histórico mensal abaixo.</p>
+      <ul>
+        <li><strong>88</strong> · MVP | Search | Sala Privativa | Grande Vitoria</li>
+        <li><strong>26</strong> · Codex-Sala-Privativa-5+</li>
+        <li><strong>5</strong> · Search | Pré-venda NC3 | Enseada do Suá | WhatsApp</li>
+      </ul>
+    </div>
     <p class="source-note" id="google-ads-source"></p><div id="google-ads-history"></div>
   </section>
 
@@ -686,6 +685,14 @@
             <h2>Performance Meta Ads por campanha</h2>
           </div>
           <span class="pill" id="paid-count-label">0 campanhas</span>
+        </div>
+        <div class="click-snapshot" aria-label="Cliques no link por campanha Meta Ads de 30 de novembro a 7 de dezembro">
+          <h3>Cliques no link: 623</h3>
+          <p>Meta Ads Manager, 30/11 a 07/12/2026. Consulta parcial do dia 07/12; cliques não são conversas nem leads. A tabela histórica abaixo permanece inalterada.</p>
+          <ul>
+            <li><strong>595</strong> · [NC] 2026 | Abertura NC3 Enseada do Suá | WhatsApp | Teste inicial</li>
+            <li><strong>28</strong> · [NC] 2026 | Sala Privativa | Conversas WhatsApp | Grande Vitória</li>
+          </ul>
         </div>
         <div class="bar-list" id="campaign-bars"></div>
       </section>
@@ -1164,3 +1171,4 @@ render();
 </script>
 </body>
 </html>
+
