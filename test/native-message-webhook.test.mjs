@@ -49,6 +49,34 @@ test("receives text without any CRM writes, message output or raw-text retention
   assert.equal(JSON.stringify(result).includes(secret), false);
 });
 
+test("optional triage counts CRM writes without returning message text", async (t) => {
+  const triaged = [];
+  const server = await withServer(t, { onTriage: async (incoming) => {
+    triaged.push(incoming.messageText);
+    return { status: "routed", crmWrites: 1 };
+  } });
+  const result = await server.request();
+  assert.equal(result.status, 200);
+  assert.equal(result.data.mode, "triage");
+  assert.equal(result.data.crmWrites, 1);
+  assert.equal(result.data.outgoingMessages, 0);
+  assert.deepEqual(triaged, [message().text]);
+  assert.equal(JSON.stringify(result).includes(message().text), false);
+  assert.equal((await server.request()).data.duplicates, 1);
+});
+
+test("a failed triage can retry the same webhook event", async (t) => {
+  let calls = 0;
+  const server = await withServer(t, { onTriage: async () => {
+    calls += 1;
+    if (calls === 1) throw new Error("temporary CRM failure");
+    return { crmWrites: 1 };
+  } });
+  assert.equal((await server.request()).status, 503);
+  assert.equal((await server.request()).data.crmWrites, 1);
+  assert.equal(calls, 2);
+});
+
 test("parses native URL-encoded bracket fields", async (t) => {
   const server = await withServer(t);
   const form = new URLSearchParams({

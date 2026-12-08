@@ -35,12 +35,12 @@ export function extractNativeMessages(payload) {
   return { received: records.length, messages };
 }
 
-// The optional name sync is the only CRM write allowed on this route.
 export function createNativeMessageRouter({
   secret = "",
   accountId = null,
   onObservation = () => {},
   onNameSync = null,
+  onTriage = null,
   now = Date.now,
   dedupeTtlMs = 86400000,
   maxDedupeEntries = 5000
@@ -89,6 +89,7 @@ export function createNativeMessageRouter({
 
     let observed = 0;
     let duplicates = 0;
+    let crmWrites = 0;
     try {
       for (const message of batch.messages) {
         const key = JSON.stringify([expectedAccount, message.chatId, message.messageId]);
@@ -111,7 +112,11 @@ export function createNativeMessageRouter({
           productSuggestion: detectProduct(message.messageText)?.product || null,
           intentSuggestion: detectIntent(message.messageText)
         };
-        const observation = Promise.resolve().then(() => onObservation(metadata)).then(() => {
+        const observation = Promise.resolve().then(() => onObservation(metadata)).then(async () => {
+          if (onTriage) {
+            const result = await onTriage(message);
+            crmWrites += result?.crmWrites || 0;
+          }
           seen.set(key, now() + dedupeTtlMs);
           while (seen.size > maxDedupeEntries) seen.delete(seen.keys().next().value);
         });
@@ -136,12 +141,12 @@ export function createNativeMessageRouter({
 
     return res.json({
       ok: true,
-      mode: "observe",
+      mode: onTriage ? "triage" : "observe",
       received: batch.received,
       observed,
       duplicates,
       ignored: batch.received - batch.messages.length,
-      crmWrites: 0,
+      crmWrites,
       outgoingMessages: 0
     });
   });

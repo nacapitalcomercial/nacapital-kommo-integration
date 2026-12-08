@@ -10,6 +10,7 @@ import { launchIndicacaoBotFlow, processEvent } from "./rules.js";
 import { WebhookGuard } from "./webhook-guard.js";
 import { createNativeMessageRouter } from "./native-message-webhook.js";
 import { syncGenericLeadName } from "./lead-name-sync.js";
+import { triageIncomingMessage } from "./triage-incoming-message.js";
 
 const app = express();
 const kommo = new KommoClient();
@@ -47,6 +48,30 @@ app.use("/webhooks/kommo/native", createNativeMessageRouter({
   onObservation: (metadata) => log("Native incoming message observed", metadata),
   onNameSync: process.env.KOMMO_LEAD_NAME_SYNC_ENABLED === "true"
     ? (leadId) => syncGenericLeadName(kommo, leadId)
+    : null,
+  onTriage: config.triage.enabled
+    ? async (message) => {
+        const result = await triageIncomingMessage(message, kommo, {
+          pipelineId: config.pipelines.inboundTriage,
+          sourceStatusId: config.triage.sourceStatusId,
+          allowEvMove: config.triage.allowEvMove,
+          maxLeadAgeDays: config.triage.maxLeadAgeDays,
+          pipelines: config.pipelines,
+          stages: config.stages,
+          fields: {
+            product: config.customFields.produtoInteresse,
+            origin: config.customFields.origemLead,
+            channel: config.customFields.canal
+          }
+        });
+        log("Native incoming message triaged", {
+          leadId: message.leadId,
+          status: result.status,
+          product: result.product || null,
+          crmWrites: result.crmWrites
+        });
+        return result;
+      }
     : null
 }));
 

@@ -79,6 +79,26 @@ Configuracao atual deste projeto:
 - `PUBLIC_WEBHOOK_URL=https://nacapital.work/webhooks/kommo`
 - `KOMMO_REDIRECT_URI=https://nacapital.work/integrations/kommo/oauth/callback`
 
+## Triagem conservadora de mensagens novas
+
+O endpoint nativo de mensagens continua em modo de observacao por padrao. Para
+habilitar classificacao de novos contatos do WhatsApp, configure
+`KOMMO_AUTO_TRIAGE_ENABLED=true` e
+`KOMMO_TRIAGE_SOURCE_STATUS_ID=113000544` no ambiente hospedado. Sem essas
+variaveis, esta mudanca nao escreve em cards. A triagem so considera leads
+criados nos ultimos 7 dias (`KOMMO_TRIAGE_MAX_LEAD_AGE_DAYS`) e ainda na
+etapa `Lista de contatos` da `1 - Caixa de Entrada`.
+
+Produto e origem sao gravados apenas quando a mensagem traz evidencia explicita;
+campos existentes nao sao substituidos. Interesse em sala de reuniao/uso avulso
+vai para `2 - Avulsos > Qualificacao da demanda`; sala privativa ou estacao
+individual mensal vai para `2 - Residentes > Contato inicial`. Interesse em
+Escritorio Virtual preenche o produto, mas nao move o card por padrao, pois
+`EVBOT #1` pode enviar proposta ao entrar na etapa inicial. O backend nao envia
+mensagens nem altera nomes. Essa rotina nao corrige o passo visual do `ENBOT`
+que grava a mensagem inteira como nome; esse passo precisa ser removido ou
+ajustado separadamente no editor do Kommo.
+
 ## IDs reais ja mapeados da conta
 
 - usuario responsavel ativo:

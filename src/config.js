@@ -80,6 +80,12 @@ export const config = {
     indicacaoBotId: optionalNumber("SALESBOT_INDICACAO_BOT_ID"),
     indicacaoStageId: optionalNumber("STAGE_ORGANIZACAO_CAMPANHA_INDICACAO_ID")
   },
+  triage: {
+    enabled: process.env.KOMMO_AUTO_TRIAGE_ENABLED === "true",
+    sourceStatusId: optionalNumber("KOMMO_TRIAGE_SOURCE_STATUS_ID"),
+    allowEvMove: process.env.KOMMO_TRIAGE_ALLOW_EV_MOVE === "true",
+    maxLeadAgeDays: optionalNumber("KOMMO_TRIAGE_MAX_LEAD_AGE_DAYS") ?? 7
+  },
   stages: {
     triagemNovoLead: optionalNumber("STAGE_TRIAGEM_NOVO_LEAD_ID"),
     triagemQualificacao: optionalNumber("STAGE_TRIAGEM_QUALIFICACAO_ID"),
@@ -144,16 +150,18 @@ export const config = {
       residencia: { enumId: 929475, value: "Residencia" },
       avulsos: { enumId: 929477, value: "Avulsos" },
       eventos: { enumId: 929479, value: "Eventos" },
-      coworking: { enumId: 929481, value: "Coworking" }
+      coworking: { enumId: 929481, value: "Coworking" },
+      estacao_de_trabalho: { enumId: 939215, value: "Estação de Trabalho" },
+      sala_privativa: { enumId: 939217, value: "Sala Privativa" }
     },
     origemLead: {
-      google_ads: { enumId: 929483, value: "Google Ads" },
-      instagram_ads: { enumId: 929485, value: "Instagram Ads" },
-      whatsapp: { enumId: 929487, value: "WhatsApp" },
-      site: { enumId: 929489, value: "Site" },
-      sdr: { enumId: 929491, value: "SDR" },
-      indicacao: { enumId: 929493, value: "IndicaÃ§Ã£o" },
-      organico: { enumId: 929495, value: "OrgÃ¢nico" }
+      google: { enumId: 929483, value: "Google" },
+      google_ads: { enumId: 929483, value: "Google" },
+      instagram: { enumId: 929485, value: "Instagram" },
+      instagram_ads: { enumId: 929485, value: "Instagram" },
+      linkedin: { enumId: 929487, value: "LinkedIn" },
+      evento: { enumId: 929489, value: "Evento" },
+      indicacao: { enumId: 929493, value: "Indicação" }
     },
     canal: {
       google: { enumId: 929497, value: "google" },
