@@ -330,17 +330,13 @@
       color: var(--muted);
       line-height: 1.38;
     }
-    .click-snapshot {
-      margin: 20px 0;
-      padding: 18px 20px;
-      border: 1px solid #D8E4ED;
-      border-radius: 20px;
-      background: #F7FBFD;
+    .google-weekly {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
     }
-    .click-snapshot h3 { margin: 0 0 6px; font-size: 18px; }
-    .click-snapshot p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
-    .click-snapshot ul { margin: 0; padding-left: 20px; line-height: 1.6; }
-    .click-snapshot strong { color: var(--navy); }
+    .google-weekly h3 { margin: 0 0 6px; font-size: 18px; }
+    .google-weekly > p { margin: 0 0 14px; color: var(--muted); line-height: 1.45; }
     .google-audit {
       margin-top: 20px;
       padding: 20px;
@@ -593,12 +589,12 @@
 <main>
   <section class="hero">
     <div>
-      <div class="eyebrow">NaCapital Meta</div>
+      <div class="eyebrow">NaCapital mídia</div>
       <h1>Painel de mídia NaCapital</h1>
       <p class="subtitle">
-        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Base mensal de novembro atualizada em 30/11/2026; cliques das campanhas conferidos em 07/12/2026. Não há sincronização automática.
+        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Base mensal de novembro atualizada em 30/11/2026; recortes recentes conferidos em 07/12/2026. Não há sincronização automática.
       </p>
-      <p class="source-note">Base mensal: 01/11/2026 a 30/11/2026. Cliques das campanhas: 30/11/2026 a 07/12/2026, consulta parcial do dia 07/12. Os recortes não devem ser somados.</p>
+      <p class="source-note">Base mensal: 01/11 a 30/11/2026. Meta: cliques de 30/11 a 07/12, com consulta parcial do último dia. Google Ads: campanhas de 30/11 a 06/12, semana completa. Os recortes não devem ser somados.</p>
       <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>. Confira o período em cada conta; esta página não sincroniza em tempo real.</p>
     </div>
     <div class="filters" aria-label="Filtros do relatorio">
@@ -629,27 +625,6 @@
   </section>
 
 
-  <section class="google-panel" id="weekly-google-ads" aria-label="Google Ads de 30 de novembro a 6 de dezembro">
-    <div class="google-head">
-      <div>
-        <div class="eyebrow">Google Ads · semana completa</div>
-        <h2>Resultado das campanhas de busca</h2>
-        <p class="google-copy">Recorte independente dos totais mensais exibidos abaixo.</p>
-      </div>
-      <span class="google-period">30/11 a 06/12/2026</span>
-    </div>
-    <table>
-      <thead><tr><th>Campanha ativa</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead>
-      <tbody>
-        <tr><td>MVP | Search | Sala Privativa | Grande Vitória</td><td>78</td><td>1.202</td><td>6,49%</td><td>R$ 161,87</td><td>R$ 2,08</td><td>6,50</td><td>R$ 24,90</td></tr>
-        <tr><td>Codex-Sala-Privativa-5+</td><td>25</td><td>267</td><td>9,36%</td><td>R$ 89,05</td><td>R$ 3,56</td><td>3,50</td><td>R$ 25,44</td></tr>
-        <tr><td>Search | Pré-venda NC3 | Enseada do Suá | WhatsApp</td><td>5</td><td>88</td><td>5,68%</td><td>R$ 20,91</td><td>R$ 4,18</td><td>2,00</td><td>R$ 10,46</td></tr>
-        <tr><th scope="row">Total</th><th>108</th><th>1.557</th><th>6,94%</th><th>R$ 271,83</th><th>R$ 2,52</th><th>12,00</th><th>R$ 22,65</th></tr>
-      </tbody>
-    </table>
-    <p class="source-note">Fonte: tabela de campanhas do Google Ads, conta NaCapital 467-615-5643, período de 30/11 a 06/12/2026, consultada em 07/12. Conversões são atribuições da plataforma, não mensagens recebidas nem leads qualificados. Não há contagem de conversas do Kommo conciliada por campanha e pelo mesmo período; portanto, o custo por conversa no WhatsApp não pode ser calculado com segurança.</p>
-  </section>
-
   <section class="google-panel" aria-label="Indicadores Google Ads">
     <div class="google-head">
       <div>
@@ -662,14 +637,19 @@
       <span class="google-period" id="google-ads-period">Google Ads</span>
     </div>
     <div class="google-grid" id="google-ads-cards"></div>
-    <div class="click-snapshot" aria-label="Cliques por campanha Google Ads de 30 de novembro a 7 de dezembro">
-      <h3>Cliques por campanha: 119</h3>
-      <p>Google Ads, 30/11 a 07/12/2026. Consulta parcial do dia 07/12; este recorte não substitui o histórico mensal abaixo.</p>
-      <ul>
-        <li><strong>88</strong> · MVP | Search | Sala Privativa | Grande Vitoria</li>
-        <li><strong>26</strong> · Codex-Sala-Privativa-5+</li>
-        <li><strong>5</strong> · Search | Pré-venda NC3 | Enseada do Suá | WhatsApp</li>
-      </ul>
+    <div class="google-weekly" aria-label="Campanhas Google Ads de 30 de novembro a 6 de dezembro">
+      <h3>Campanhas de busca · 30/11 a 06/12/2026</h3>
+      <p>Semana completa. Recorte independente dos indicadores mensais acima; não somar os períodos.</p>
+      <table>
+        <thead><tr><th>Campanha ativa</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead>
+        <tbody>
+          <tr><td>MVP | Search | Sala Privativa | Grande Vitória</td><td>78</td><td>1.202</td><td>6,49%</td><td>R$ 161,87</td><td>R$ 2,08</td><td>6,50</td><td>R$ 24,90</td></tr>
+          <tr><td>Codex-Sala-Privativa-5+</td><td>25</td><td>267</td><td>9,36%</td><td>R$ 89,05</td><td>R$ 3,56</td><td>3,50</td><td>R$ 25,44</td></tr>
+          <tr><td>Search | Pré-venda NC3 | Enseada do Suá | WhatsApp</td><td>5</td><td>88</td><td>5,68%</td><td>R$ 20,91</td><td>R$ 4,18</td><td>2,00</td><td>R$ 10,46</td></tr>
+          <tr><th scope="row">Total</th><td>108</td><td>1.557</td><td>6,94%</td><td>R$ 271,83</td><td>R$ 2,52</td><td>12,00</td><td>R$ 22,65</td></tr>
+        </tbody>
+      </table>
+      <p class="source-note">Fonte: tabela de campanhas do Google Ads, conta NaCapital 467-615-5643, consultada em 07/12. Conversões são atribuições da plataforma, não mensagens recebidas nem leads qualificados. Não há contagem de conversas do Kommo conciliada por campanha e pelo mesmo período; portanto, o custo por conversa no WhatsApp não pode ser calculado com segurança.</p>
     </div>
     <p class="source-note" id="google-ads-source"></p><div id="google-ads-history"></div>
   </section>
