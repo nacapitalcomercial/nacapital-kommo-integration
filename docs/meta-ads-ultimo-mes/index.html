@@ -931,22 +931,23 @@ function renderManagement(data) {
   }
   const paidSpend = financialSpend(data);
   const paidReachSum = sum(data.paid, "reach");
+  const hasPaidReach = data.paid.length > 0;
   const attributed = sum(conversationRows(data.paid), "results");
   const profileReach = organicValue(data.organic, "Alcance");
   const previous = data.channel === "Todos" && data.campaign === "Todos" ? getPreviousReachTarget(data.period) : { value: 0, period: null, available: false };
-  const operationalSum = profileReach + paidReachSum;
-  const operationalIndex = previous.value > 0 ? Math.min(100, operationalSum / previous.value * 100) : 0;
+  const operationalSum = hasPaidReach ? profileReach + paidReachSum : null;
+  const operationalIndex = previous.value > 0 && hasPaidReach ? Math.min(100, operationalSum / previous.value * 100) : 0;
   byId("management-period-label").textContent = data.period === "Todos" ? "Todos os períodos" : data.period;
   const cards = [
     { className: "management-card featured", html: `
       <span>Referência operacional do mês anterior</span>
       <strong>${previous.available ? formatMetric(previous.value) : "—"}</strong>
-      <small>${previous.available ? `Referência: ${previous.period}. Soma atual perfil + campanhas: ${formatMetric(operationalSum)}. Índice operacional: ${integer.format(operationalIndex)}%.` : "Comparação mensal indisponível para o filtro atual."}</small>
-      ${previous.available ? `<div class="management-progress" role="img" aria-label="Índice operacional de ${integer.format(operationalIndex)} por cento"><div class="management-progress-fill" style="width:${operationalIndex}%"></div></div>` : ""}
+      <small>${previous.available ? hasPaidReach ? `Referência: ${previous.period}. Soma atual perfil + campanhas: ${formatMetric(operationalSum)}. Índice operacional: ${integer.format(operationalIndex)}%.` : `Referência: ${previous.period}. Progresso indisponível até consolidar o alcance pago do mês atual.` : "Comparação mensal indisponível para o filtro atual."}</small>
+      ${previous.available && hasPaidReach ? `<div class="management-progress" role="img" aria-label="Índice operacional de ${integer.format(operationalIndex)} por cento"><div class="management-progress-fill" style="width:${operationalIndex}%"></div></div>` : ""}
       <div class="management-meta">
         <div><span>Perfil Instagram</span><strong>${formatMetric(profileReach)}</strong></div>
-        <div><span>Pago (soma)</span><strong>${formatMetric(paidReachSum)}</strong></div>
-        <div><span>Soma operacional</span><strong>${formatMetric(operationalSum)}</strong></div>
+        <div><span>Pago (soma)</span><strong>${hasPaidReach ? formatMetric(paidReachSum) : "—"}</strong></div>
+        <div><span>Soma operacional</span><strong>${hasPaidReach ? formatMetric(operationalSum) : "—"}</strong></div>
       </div>
       <small>Perfil e campanhas podem alcançar as mesmas pessoas; esta soma não é alcance deduplicado. Os meses podem ter recortes de dias diferentes.</small>
     ` },
