@@ -101,32 +101,6 @@
       font-size: 15px;
       outline: none;
     }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin: 20px 0;
-    }
-    .card {
-      background: rgba(255, 253, 248, 0.92);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 12px 28px rgba(20, 32, 58, 0.06);
-    }
-    .card span {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      margin-bottom: 10px;
-    }
-    .card strong {
-      display: block;
-      font-size: 30px;
-      letter-spacing: -0.04em;
-    }
     .management-panel {
       position: relative;
       overflow: hidden;
@@ -552,7 +526,7 @@
     }
     @media (max-width: 980px) {
       .hero, .grid { grid-template-columns: 1fr; }
-      .filters, .cards { grid-template-columns: 1fr 1fr; }
+      .filters { grid-template-columns: 1fr 1fr; }
       .management-head { display: grid; }
       .management-grid { grid-template-columns: 1fr 1fr; }
       .management-card.featured { grid-column: 1 / -1; }
@@ -566,7 +540,7 @@
     @media (max-width: 640px) {
       main { padding: 24px 14px 42px; }
       .hero, .panel { padding: 22px; border-radius: 22px; }
-      .filters, .cards { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
       .management-panel { padding: 22px; border-radius: 22px; }
       .management-grid, .management-meta { grid-template-columns: 1fr; }
       .management-period { white-space: normal; }
@@ -635,8 +609,6 @@
     <p class="source-note" id="google-ads-source"></p>
     <div id="google-ads-history"></div>
   </section>
-
-  <section class="cards" id="summary-cards"></section>
 
   <section class="grid">
     <div>
@@ -972,7 +944,7 @@ function renderManagement(data) {
     ` },
     { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${formatMetric(profileReach)}</strong><small>O relatório consultado não isola alcance orgânico.</small>` },
     { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${data.billing.length ? formatMetric(paidSpend, "currency") : "—"}</strong><small>${data.billing.length ? "Gasto das campanhas no período selecionado; consultar fonte de cada recorte." : "Gasto de dezembro ainda não consolidado por campanha. Saldo disponível e pagamentos não equivalem ao consumo."}</small>` },
-    { className: "management-card", html: `<span>Conversas recebidas no WhatsApp</span><strong>—</strong><small>${data.paid.length ? `Total não conciliado. O Meta atribui ${formatMetric(attributed)} conversa(s) às campanhas no recorte; isso não é o total do WhatsApp.` : "Total não conciliado com o Kommo e sem exportação Meta de campanhas para dezembro."}</small>` },
+    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length ? formatMetric(attributed) : "—"}</strong><small>${data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
   ];
   byId("management-cards").replaceChildren(...cards.map((card) => {
     const div = document.createElement("article");
@@ -1036,29 +1008,6 @@ function renderGoogleAds(data) {
     ? `<div class="source-note"><strong>Histórico mensal conciliado</strong></div><table><thead><tr><th>Período</th><th>Cliques</th><th>Impressões</th><th>Conversões</th><th>Valor consumido</th><th>Fonte</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.period}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${row.source}</td></tr>`).join("")}</tbody></table>`
     : "";
 }
-function renderCards(data) {
-  if (data.period === GOOGLE_WEEKLY_PERIOD) {
-    byId("summary-cards").replaceChildren();
-    return;
-  }
-  const paidSpend = financialSpend(data);
-  const paidResults = conversationCount(data.paid);
-  const organicViews = organicValue(data.organic, "Visualizacoes");
-  const organicReach = organicValue(data.organic, "Alcance");
-  const cards = [
-    ["Investimento Meta", data.billing.length ? formatMetric(paidSpend, "currency") : "—"],
-    ["Conversas atribuídas pelo Meta", data.paid.length ? formatMetric(paidResults) : "—"],
-    ["Visualizações do perfil", formatMetric(organicViews)],
-    ["Alcance do perfil", formatMetric(organicReach)],
-  ];
-  byId("summary-cards").replaceChildren(...cards.map(([label, value]) => {
-    const div = document.createElement("div");
-    div.className = "card";
-    div.innerHTML = `<span>${label}</span><strong>${value}</strong>`;
-    return div;
-  }));
-}
-
 function renderBars(containerId, rows, valueKey, labelKey, subLabel, type = "number", className = "") {
   const container = byId(containerId);
   if (!rows.length) {
@@ -1221,7 +1170,6 @@ function render() {
   byId("active-filter-label").textContent = filterLabel;
   renderManagement(data);
   renderGoogleAds(data);
-  renderCards(data);
   renderChannelComparison(data);
   renderOrganic(data);
   renderPaidCampaigns(data);
