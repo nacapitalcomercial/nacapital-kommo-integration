@@ -583,7 +583,7 @@
       <div>
         <div class="eyebrow">Visão de gestão</div>
         <h2>Indicadores executivos</h2>
-        <p class="management-copy">
+        <p class="management-copy" id="management-copy">
           Alcance do perfil, gasto de mídia e limites da atribuição de conversas no recorte selecionado.
         </p>
       </div>
@@ -592,27 +592,6 @@
     <div class="management-grid" id="management-cards"></div>
   </section>
 
-
-  <section class="management-panel" aria-label="Origem das conversas WhatsApp de dezembro de 2026">
-    <div class="management-head">
-      <div>
-        <div class="eyebrow">Atribuição no Kommo</div>
-        <h2>Conversas recebidas de 1º a 14 de dezembro</h2>
-        <p class="management-copy">Leitura de 59 conversas distintas no WhatsApp comercial, extraída em 14/12/2026 às 08h59 (horário de Brasília). Este recorte é independente dos filtros e das métricas mensais de mídia acima.</p>
-      </div>
-      <span class="management-period">Auditoria em 14/12</span>
-    </div>
-    <div class="management-grid">
-      <div class="management-card featured"><span>Conversas iniciadas</span><strong>59</strong><small>59 leads distintos; não é o número de mensagens individuais.</small></div>
-      <div class="management-card"><span>Meta Ads</span><strong>15</strong><small>6 com prévia do Instagram, 8 do Facebook e 1 sem plataforma visível. Uma das 8 do Facebook é spam.</small></div>
-      <div class="management-card"><span>Google declarado</span><strong>2</strong><small>Os contatos relataram ter visto anúncio; não há UTM ou GCLID confirmando atribuição técnica.</small></div>
-      <div class="management-card"><span>Indicação</span><strong>2</strong><small>Campo de indicação registrado no Kommo; pessoa que indicou não confirmada.</small></div>
-      <div class="management-card"><span>Comercial sem origem</span><strong>19</strong><small>Interesse comercial visível, mas sem evidência confiável de canal de aquisição.</small></div>
-      <div class="management-card"><span>Outros ou inconclusivos</span><strong>21</strong><small>14 assuntos operacionais/retornos, 5 fornecedores/logística, 1 intenção ambígua e 1 mensagem ilegível.</small></div>
-    </div>
-    <p class="management-copy" style="max-width: none; margin-top: 18px;">Os 15 registros Meta vêm de ID de anúncio no Kommo; a divisão Instagram/Facebook depende da prévia visível na conversa. Instagram orgânico, site e contato direto não tiveram origem comprovada nesta amostra. O WhatsApp é o canal de atendimento, não a origem de aquisição. Uma frase pronta de anúncio, isoladamente, não prova campanha.</p>
-    <p class="management-copy" style="max-width: none; margin-top: 10px;">Esta fotografia não mede cliques, mensagens individuais, leads qualificados, propostas ou vendas. A extração às 08h59 não comprova ausência de novas conversas depois desse horário. <a href="https://nacapital.kommo.com/chats/" target="_blank" rel="noopener noreferrer">Conferir conversas no Kommo</a>.</p>
-  </section>
 
   <section class="google-panel" aria-label="Indicadores Google Ads">
     <div class="google-head">
@@ -935,7 +914,27 @@ function getPreviousReachTarget(period) {
   return { value: sum(profileRows, "value") + sum(paidRows, "reach"), period: targetPeriod, available: profileRows.length > 0 || paidRows.length > 0 };
 }
 
+const KOMMO_DECEMBER = {
+  period: "Dezembro 2026",
+  conversations: 59,
+  metaAdId: 15,
+  googleDeclared: 2,
+  referrals: 2,
+  commercialUnknown: 19,
+  otherOrInconclusive: 21,
+};
+
+function showKommoDecember(data) {
+  return data.period === KOMMO_DECEMBER.period
+    && data.campaign === "Todos"
+    && (data.channel === "Todos" || data.channel === "Pago");
+}
+
 function renderManagement(data) {
+  const kommoDecember = showKommoDecember(data);
+  byId("management-copy").textContent = kommoDecember
+    ? "WhatsApp comercial, 01 a 14/12: 59 conversas distintas. Meta com ID de anúncio: 15; Google declarado: 2; indicação: 2; interesse comercial sem origem: 19; outros ou inconclusivos: 21. Extração em 14/12 às 08h59. Não são mensagens individuais, vendas ou conversões das plataformas."
+    : "Alcance do perfil, gasto de mídia e limites da atribuição de conversas no recorte selecionado.";
   if (data.period === GOOGLE_WEEKLY_PERIOD) {
     byId("management-period-label").textContent = data.period;
     byId("management-cards").innerHTML = '<div class="empty">Não há dados Meta ou Instagram documentados para esta semana completa. Os indicadores abaixo pertencem somente ao Google Ads.</div>';
@@ -944,7 +943,7 @@ function renderManagement(data) {
   const paidSpend = financialSpend(data);
   const paidReachSum = sum(data.paid, "reach");
   const hasPaidReach = data.paid.length > 0;
-  const attributed = conversationCount(data.paid);
+  const attributed = kommoDecember ? KOMMO_DECEMBER.metaAdId : conversationCount(data.paid);
   const profileReach = organicValue(data.organic, "Alcance");
   const previous = data.channel === "Todos" && data.campaign === "Todos" ? getPreviousReachTarget(data.period) : { value: 0, period: null, available: false };
   const operationalSum = hasPaidReach ? profileReach + paidReachSum : null;
@@ -965,7 +964,7 @@ function renderManagement(data) {
     ` },
     { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${formatMetric(profileReach)}</strong><small>O relatório consultado não isola alcance orgânico.</small>` },
     { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${data.billing.length ? formatMetric(paidSpend, "currency") : "—"}</strong><small>${data.billing.length ? "Gasto das campanhas no período selecionado; consultar fonte de cada recorte." : "Gasto de dezembro ainda não consolidado por campanha. Saldo disponível e pagamentos não equivalem ao consumo."}</small>` },
-    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length ? formatMetric(attributed) : "—"}</strong><small>${data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
+    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length || kommoDecember ? formatMetric(attributed) : "—"}</strong><small>${kommoDecember ? "ID de anúncio no Kommo, 01 a 14/12: 6 prévias Instagram, 8 Facebook e 1 sem plataforma visível; 1 do Facebook é spam. Não é o resultado do Ads Manager." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
   ];
   byId("management-cards").replaceChildren(...cards.map((card) => {
     const div = document.createElement("article");
@@ -1010,6 +1009,9 @@ function renderGoogleAds(data) {
       : !canUseGoogle
         ? "Google Ads não se aplica ao canal selecionado."
         : "O Google Ads não possui dados para este recorte.";
+  if (data.period === KOMMO_DECEMBER.period && hasGoogle && data.campaign === "Todos") {
+    byId("google-ads-source").textContent += " Separadamente, 2 contatos disseram no Kommo que viram anúncio no Google entre 01 e 14/12; isso não altera as 18 conversões atribuídas pelo Google Ads no recorte de 01 a 09/12.";
+  }
   const cards = [
     ["Cliques", hasGoogle ? formatMetric(totals.clicks) : "—", hasGoogle ? "Cliques registrados nos anúncios de busca." : "Indisponível para este filtro."],
     ["Impressões", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.impressions)}` : "—", hasGoogle ? "Exibições dos anúncios no período; dezembro aproximado." : "Indisponível para este filtro."],
@@ -1058,7 +1060,7 @@ function renderChannelComparison(data) {
     { label: "Meta Ads / Investimento", note: "Campanhas do Meta Ads Manager no recorte", value: financialSpend(data), type: "currency" },
     { label: "Meta Ads / Impressões", note: "Campanhas pagas e histórico", value: sum(data.paid, "impressions") },
     { label: "Meta Ads / Alcance somado", note: "Soma operacional por campanha", value: sum(data.paid, "reach") },
-    { label: "Meta Ads / Conversas atribuídas", note: "Não equivale ao total recebido no WhatsApp", value: conversationCount(data.paid) },
+    { label: "Meta Ads / Conversas atribuídas", note: showKommoDecember(data) ? "ID de anúncio no Kommo, 01 a 14/12; não é resultado do Ads Manager" : "Não equivale ao total recebido no WhatsApp", value: showKommoDecember(data) ? KOMMO_DECEMBER.metaAdId : conversationCount(data.paid) },
   ].filter((row) => row.value > 0);
   renderBars("channel-bars", rows, "value", "label", (row) => row.note, "number");
 }
