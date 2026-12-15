@@ -560,9 +560,9 @@
       <div class="eyebrow">NaCapital mídia</div>
       <h1>Painel de mídia NaCapital</h1>
       <p class="subtitle">
-        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Google Ads consultado até 09/12/2026; Instagram disponível até 06/12 e campanhas Meta consolidadas até novembro. Não há sincronização automática.
+        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Google Ads exportado até 14/12/2026, Meta Ads até 13/12 e Instagram Insights até 06/12. Não há sincronização automática.
       </p>
-      <p class="source-note">Base Meta consolidada: 01/11 a 30/11/2026. Instagram Insights: 01 a 06/12 (parcial). Google Ads: 01 a 09/12 (parcial, impressões e custo arredondados na Visão geral). Meta: cliques de 30/11 a 07/12 em consulta parcial. Recortes sobrepostos não são somados; dados de dezembro sem consolidação Meta não são exibidos como zero.</p>
+      <p class="source-note">Dezembro parcial: Meta Ads Manager de 01 a 13/12, Google Ads de 01 a 14/12 e Instagram Insights de 01 a 06/12. São fontes e recortes distintos; não some os relatórios históricos ou os dados do Ad Center às campanhas exportadas.</p>
       <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>. Confira o período em cada conta; esta página não sincroniza em tempo real.</p>
     </div>
     <div class="filters" aria-label="Filtros do relatorio">
@@ -663,7 +663,7 @@
     </div>
     <div id="paid-table"></div>
     <p class="source-note">
-      Fonte de novembro: exportação de campanhas do Meta Ads Manager para a conta NaCapital, de 01 a 30/11/2026, conferida em 09/12. A coluna de conversas por mensagem iniciadas soma 41 nas quatro campanhas com gasto. Cliques no link não foram tratados como conversas; atribuição do Meta não equivale ao total recebido no WhatsApp.
+      Fontes: exportações de campanhas do Meta Ads Manager para a conta NaCapital. Novembro (01 a 30/11): 41 conversas por mensagem iniciadas. Dezembro parcial (01 a 13/12): 17, incluindo uma conversa atribuída a campanha sem gasto no período. Cliques no link não foram tratados como conversas; atribuição do Meta não equivale ao total recebido no WhatsApp.
     </p>
   </section>
 </main>
@@ -688,8 +688,8 @@ const novemberBilling = REPORT_DATA.billingRows.find((row) => row.period === "No
 Object.assign(novemberBilling, { spend_brl: 786.23, source: NOVEMBER_META_SOURCE, note: "Soma das quatro campanhas com gasto no recorte; não somar ao Ad Center." });
 Object.assign(REPORT_DATA.metaAdsReport, { lastChecked: "09/12/2026", paidSource: NOVEMBER_META_SOURCE });
 REPORT_DATA.googleAdsHistoryNote = "Novembro: Meta Insights Instagram, Google Ads e Meta Ads Manager de 01 a 30/11/2026. A coluna do Meta registra 41 conversas por mensagem iniciadas atribuídas; isso não equivale ao total de conversas únicas recebidas no WhatsApp.";
-REPORT_DATA.googleAdsHistory.push({ period: "Dezembro 2026", clicks: 122, impressions: 1820, conversions: 18, spend_brl: 314, approximate: true, source: "Google Ads - Visão geral, conta NaCapital 467-615-5643, 01 a 09/12/2026; impressões (1,82 mil) e custo (R$314) exibidos arredondados" });
-REPORT_DATA.updatedAt = "09/12/2026";
+REPORT_DATA.googleAdsHistory.push({ period: "Dezembro 2026", clicks: 196, impressions: 2963, conversions: 32, spend_brl: 512.35, source: "Google Ads - Relatório de campanha, 01 a 14/12/2026; soma das campanhas, sem subtotais do CSV" });
+REPORT_DATA.updatedAt = "15/12/2026";
 REPORT_DATA.defaultPeriod = "Dezembro 2026";
 REPORT_DATA.organicRows.push(
   { channel: "Organico", period: "Dezembro 2026", campaign: "Perfil Instagram", metric: "Visualizacoes", value: 11809, variation: "0,5%", source: DECEMBER_INSIGHTS_SOURCE },
@@ -699,11 +699,24 @@ REPORT_DATA.organicRows.push(
   { channel: "Organico", period: "Dezembro 2026", campaign: "Perfil Instagram", metric: "Visitas ao perfil", value: 178, variation: "22,8%", source: DECEMBER_INSIGHTS_SOURCE },
   { channel: "Organico", period: "Dezembro 2026", campaign: "Perfil Instagram", metric: "Seguidores", value: 14, variation: "40%", source: DECEMBER_INSIGHTS_SOURCE },
 );
+const DECEMBER_META_SOURCE = "Meta Ads Manager - exportação mensal de campanhas, 01 a 13/12/2026, obtida em 14/12; coluna Conversas por mensagem iniciadas";
+REPORT_DATA.paidRows.push(
+  { channel: "Pago", period: "Dezembro 2026", campaign: "[NC] 2026 | Sala Privativa | Conversas WhatsApp | Grande Vitória", status: "Concluido", objective: "Conversas", result_type: "Conversas por mensagem iniciadas", results: 10, conversations_started: 10, cost_per_result_brl: 14.126, spend_brl: 141.26, impressions: 4679, reach: 1954, link_clicks: 29, source: DECEMBER_META_SOURCE },
+  { channel: "Pago", period: "Dezembro 2026", campaign: "[NC] 2026 | Abertura NC3 Enseada do Suá | WhatsApp | Teste inicial", status: "Concluido", objective: "Cliques no link", result_type: "Cliques no link", results: 540, conversations_started: 6, cost_per_result_brl: 98.63 / 540, spend_brl: 98.63, impressions: 26671, reach: 16077, link_clicks: 540, source: DECEMBER_META_SOURCE },
+  { channel: "Pago", period: "Dezembro 2026", campaign: "Coworking | 5 dúvidas | WhatsApp | Grande Vitória", status: "Concluido", objective: "Conversas", result_type: "Conversas por mensagem iniciadas", results: 0, conversations_started: 1, cost_per_result_brl: 0, spend_brl: 0, impressions: 0, reach: 0, link_clicks: 0, source: `${DECEMBER_META_SOURCE}; 1 conversa atribuída sem gasto ou entrega no período` },
+);
+REPORT_DATA.billingRows.push({ period: "Dezembro 2026", spend_brl: 239.89, source: DECEMBER_META_SOURCE, note: "Soma do gasto das 24 linhas mensais do export; não incluir saldo do Billing Hub nem Ad Center." });
+Object.assign(REPORT_DATA.metaAdsReport, { period: "16/09/2023 a 13/12/2026", lastChecked: "14/12/2026", paidPeriod: "01/12/2026 a 13/12/2026", paidSource: DECEMBER_META_SOURCE, organicPeriod: "01/08/2026 a 06/12/2026", monthlyPeriods: [...REPORT_DATA.metaAdsReport.monthlyPeriods, "Dezembro 2026"] });
 const GOOGLE_WEEKLY_PERIOD = "30/11 a 06/12/2026";
 const GOOGLE_WEEKLY_CAMPAIGNS = [
   { campaign: "MVP | Search | Sala Privativa | Grande Vitória", clicks: 78, impressions: 1202, conversions: 6.5, spend_brl: 161.87 },
   { campaign: "Codex-Sala-Privativa-5+", clicks: 25, impressions: 267, conversions: 3.5, spend_brl: 89.05 },
   { campaign: "Search | Pré-venda NC3 | Enseada do Suá | WhatsApp", clicks: 5, impressions: 88, conversions: 2, spend_brl: 20.91 },
+];
+const GOOGLE_DECEMBER_CAMPAIGNS = [
+  { campaign: "Search | Pré-venda NC3 | Enseada do Suá | WhatsApp", clicks: 13, impressions: 154, conversions: 5, spend_brl: 49.62 },
+  { campaign: "Codex-Sala-Privativa-5+", clicks: 48, impressions: 442, conversions: 7.82, spend_brl: 177.76 },
+  { campaign: "MVP | Search | Sala Privativa | Grande Vitoria", clicks: 135, impressions: 2367, conversions: 19.18, spend_brl: 284.97 },
 ];
 const META_CLICK_UPDATES = {
   "[NC] 2026 | Abertura NC3 Enseada do Suá | WhatsApp | Teste inicial": [
@@ -808,6 +821,9 @@ function refreshCampaignOptions() {
       .map((row) => row.campaign),
     ...(period === GOOGLE_WEEKLY_PERIOD && (channel === "Todos" || channel === "Pago")
       ? GOOGLE_WEEKLY_CAMPAIGNS.map((row) => row.campaign)
+      : []),
+    ...(period === "Dezembro 2026" && (channel === "Todos" || channel === "Pago")
+      ? GOOGLE_DECEMBER_CAMPAIGNS.map((row) => row.campaign)
       : []),
   ]).sort();
   byId("campaign-filter").replaceChildren(option("Todos", "Todas as campanhas"), ...campaigns.map((item) => option(item)));
@@ -943,7 +959,7 @@ function renderManagement(data) {
   const paidSpend = financialSpend(data);
   const paidReachSum = sum(data.paid, "reach");
   const hasPaidReach = data.paid.length > 0;
-  const attributed = kommoDecember ? KOMMO_DECEMBER.metaAdId : conversationCount(data.paid);
+  const attributed = conversationCount(data.paid);
   const profileReach = organicValue(data.organic, "Alcance");
   const previous = data.channel === "Todos" && data.campaign === "Todos" ? getPreviousReachTarget(data.period) : { value: 0, period: null, available: false };
   const operationalSum = hasPaidReach ? profileReach + paidReachSum : null;
@@ -960,11 +976,11 @@ function renderManagement(data) {
         <div><span>Pago (soma)</span><strong>${hasPaidReach ? formatMetric(paidReachSum) : "—"}</strong></div>
         <div><span>Soma operacional</span><strong>${hasPaidReach ? formatMetric(operationalSum) : "—"}</strong></div>
       </div>
-      <small>Perfil e campanhas podem alcançar as mesmas pessoas; esta soma não é alcance deduplicado. Os meses podem ter recortes de dias diferentes.</small>
+      <small>Perfil e campanhas podem alcançar as mesmas pessoas; esta soma não é alcance deduplicado. Em dezembro, o perfil vai até 06/12 e as campanhas até 13/12, então o índice não compara recortes equivalentes.</small>
     ` },
     { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${formatMetric(profileReach)}</strong><small>O relatório consultado não isola alcance orgânico.</small>` },
-    { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${data.billing.length ? formatMetric(paidSpend, "currency") : "—"}</strong><small>${data.billing.length ? "Gasto das campanhas no período selecionado; consultar fonte de cada recorte." : "Gasto de dezembro ainda não consolidado por campanha. Saldo disponível e pagamentos não equivalem ao consumo."}</small>` },
-    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length || kommoDecember ? formatMetric(attributed) : "—"}</strong><small>${kommoDecember ? "ID de anúncio no Kommo, 01 a 14/12: 6 prévias Instagram, 8 Facebook e 1 sem plataforma visível; 1 do Facebook é spam. Não é o resultado do Ads Manager." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
+    { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${data.billing.length && data.channel !== "Organico" && (data.campaign === "Todos" || data.paid.length) ? formatMetric(paidSpend, "currency") : "—"}</strong><small>${data.billing.length && data.channel !== "Organico" && (data.campaign === "Todos" || data.paid.length) ? "Gasto das campanhas no período selecionado; consultar fonte de cada recorte." : "Gasto não disponível para este filtro. Saldo disponível e pagamentos não equivalem ao consumo."}</small>` },
+    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length ? formatMetric(attributed) : "—"}</strong><small>${data.period === "Dezembro 2026" && data.paid.length ? "Ads Manager, 01 a 13/12: 17 conversas por mensagem iniciadas, incluindo 1 atribuída a campanha sem gasto no período. Não equivale às 59 conversas distintas registradas no Kommo até 14/12." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
   ];
   byId("management-cards").replaceChildren(...cards.map((card) => {
     const div = document.createElement("article");
@@ -977,10 +993,12 @@ function renderManagement(data) {
 function renderGoogleAds(data) {
   const canUseGoogle = data.channel === "Todos" || data.channel === "Pago";
   const isWeekly = data.period === GOOGLE_WEEKLY_PERIOD;
+  const isDecember = data.period === "Dezembro 2026";
   const history = REPORT_DATA.googleAdsHistory || [];
+  const campaignRows = isWeekly ? GOOGLE_WEEKLY_CAMPAIGNS : isDecember ? GOOGLE_DECEMBER_CAMPAIGNS : [];
   const rows = canUseGoogle
-    ? isWeekly
-      ? GOOGLE_WEEKLY_CAMPAIGNS.filter((row) => data.campaign === "Todos" || row.campaign === data.campaign)
+    ? isWeekly || (isDecember && data.campaign !== "Todos")
+      ? campaignRows.filter((row) => data.campaign === "Todos" || row.campaign === data.campaign)
       : data.campaign === "Todos"
         ? history.filter((row) => data.period === "Todos" || row.period === data.period)
         : []
@@ -1003,20 +1021,20 @@ function renderGoogleAds(data) {
   byId("google-ads-source").textContent = hasGoogle
     ? isWeekly
       ? "Fonte: tabela de campanhas do Google Ads, conta NaCapital 467-615-5643, semana de 30/11 a 06/12/2026, consultada em 07/12. Conversões são atribuições da plataforma, não mensagens recebidas nem leads qualificados. Sem conciliação com o Kommo, não há custo por conversa confiável. A semana não é somada aos meses sobrepostos."
-      : `Fonte: Google Ads, conta 467-615-5643. Novembro vem da Visão geral da conta; dezembro cobre apenas 01 a 09/12/2026, com impressões e custo arredondados pela interface. ${data.period === "Todos" ? "O total soma agosto a novembro completos e dezembro parcial; a semana sobreposta não é adicionada." : "O recorte corresponde exclusivamente ao mês selecionado."}`
+      : `Fonte: Google Ads, conta 467-615-5643. Dezembro: Relatório de campanha de 01 a 14/12/2026, com métricas exatas da soma das campanhas. ${data.period === "Todos" ? "O total soma agosto a novembro e dezembro parcial; a semana sobreposta não é adicionada." : "O recorte corresponde exclusivamente ao período selecionado."}`
     : data.campaign !== "Todos"
       ? "O filtro de campanha do Meta não possui correspondência de campanha Google Ads nesta base."
       : !canUseGoogle
         ? "Google Ads não se aplica ao canal selecionado."
         : "O Google Ads não possui dados para este recorte.";
   if (data.period === KOMMO_DECEMBER.period && hasGoogle && data.campaign === "Todos") {
-    byId("google-ads-source").textContent += " Separadamente, 2 contatos disseram no Kommo que viram anúncio no Google entre 01 e 14/12; isso não altera as 18 conversões atribuídas pelo Google Ads no recorte de 01 a 09/12.";
+    byId("google-ads-source").textContent += " Separadamente, 2 contatos disseram no Kommo que viram anúncio no Google entre 01 e 14/12; isso não altera as 32 conversões atribuídas pelo Google Ads no mesmo intervalo.";
   }
   const cards = [
     ["Cliques", hasGoogle ? formatMetric(totals.clicks) : "—", hasGoogle ? "Cliques registrados nos anúncios de busca." : "Indisponível para este filtro."],
-    ["Impressões", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.impressions)}` : "—", hasGoogle ? "Exibições dos anúncios no período; dezembro aproximado." : "Indisponível para este filtro."],
+    ["Impressões", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.impressions)}` : "—", hasGoogle ? "Exibições dos anúncios no período selecionado." : "Indisponível para este filtro."],
     ["Conversões", hasGoogle ? formatMetric(totals.conversions, "decimal") : "—", hasGoogle ? "Conversões atribuídas pelo Google Ads." : "Indisponível para este filtro."],
-    ["Valor consumido", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.spend_brl, "currency")}` : "—", hasGoogle ? "Gasto no período; dezembro arredondado na Visão geral." : "Indisponível para este filtro."],
+    ["Valor consumido", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.spend_brl, "currency")}` : "—", hasGoogle ? "Gasto das campanhas no período selecionado." : "Indisponível para este filtro."],
   ];
   byId("google-ads-cards").replaceChildren(...cards.map(([label, value, note]) => {
     const div = document.createElement("article");
@@ -1024,10 +1042,11 @@ function renderGoogleAds(data) {
     div.innerHTML = `<span>${label}</span><strong>${value}</strong><small>${note}</small>`;
     return div;
   }));
-  byId("google-ads-campaigns").innerHTML = isWeekly && hasGoogle
-    ? `<table aria-label="Campanhas Google Ads no período selecionado"><thead><tr><th>Campanha</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.campaign}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${decimal.format(row.clicks / row.impressions * 100)}%</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${formatMetric(row.spend_brl / row.clicks, "currency")}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${formatMetric(row.spend_brl / row.conversions, "currency")}</td></tr>`).join("")}${rows.length > 1 ? `<tr><th scope="row">Total</th><td>${formatMetric(totals.clicks)}</td><td>${formatMetric(totals.impressions)}</td><td>${decimal.format(totals.clicks / totals.impressions * 100)}%</td><td>${formatMetric(totals.spend_brl, "currency")}</td><td>${formatMetric(totals.spend_brl / totals.clicks, "currency")}</td><td>${formatMetric(totals.conversions, "decimal")}</td><td>${formatMetric(totals.spend_brl / totals.conversions, "currency")}</td></tr>` : ""}</tbody></table>`
+  const googleCampaignRows = isDecember && data.campaign === "Todos" && canUseGoogle ? GOOGLE_DECEMBER_CAMPAIGNS : rows;
+  byId("google-ads-campaigns").innerHTML = (isWeekly || isDecember) && googleCampaignRows.length
+    ? `<table aria-label="Campanhas Google Ads no período selecionado"><thead><tr><th>Campanha</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead><tbody>${googleCampaignRows.map((row) => `<tr><td>${row.campaign}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${decimal.format(row.clicks / row.impressions * 100)}%</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${formatMetric(row.spend_brl / row.clicks, "currency")}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${formatMetric(row.spend_brl / row.conversions, "currency")}</td></tr>`).join("")}${googleCampaignRows.length > 1 ? `<tr><th scope="row">Total</th><td>${formatMetric(totals.clicks)}</td><td>${formatMetric(totals.impressions)}</td><td>${decimal.format(totals.clicks / totals.impressions * 100)}%</td><td>${formatMetric(totals.spend_brl, "currency")}</td><td>${formatMetric(totals.spend_brl / totals.clicks, "currency")}</td><td>${formatMetric(totals.conversions, "decimal")}</td><td>${formatMetric(totals.spend_brl / totals.conversions, "currency")}</td></tr>` : ""}</tbody></table>`
     : "";
-  byId("google-ads-history").innerHTML = !isWeekly && hasGoogle
+  byId("google-ads-history").innerHTML = !isWeekly && hasGoogle && data.campaign === "Todos"
     ? `<div class="source-note"><strong>Histórico mensal conciliado</strong></div><table><thead><tr><th>Período</th><th>Cliques</th><th>Impressões</th><th>Conversões</th><th>Valor consumido</th><th>Fonte</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.period}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${row.source}</td></tr>`).join("")}</tbody></table>`
     : "";
 }
@@ -1060,7 +1079,7 @@ function renderChannelComparison(data) {
     { label: "Meta Ads / Investimento", note: "Campanhas do Meta Ads Manager no recorte", value: financialSpend(data), type: "currency" },
     { label: "Meta Ads / Impressões", note: "Campanhas pagas e histórico", value: sum(data.paid, "impressions") },
     { label: "Meta Ads / Alcance somado", note: "Soma operacional por campanha", value: sum(data.paid, "reach") },
-    { label: "Meta Ads / Conversas atribuídas", note: showKommoDecember(data) ? "ID de anúncio no Kommo, 01 a 14/12; não é resultado do Ads Manager" : "Não equivale ao total recebido no WhatsApp", value: showKommoDecember(data) ? KOMMO_DECEMBER.metaAdId : conversationCount(data.paid) },
+    { label: "Meta Ads / Conversas atribuídas", note: "Conversas por mensagem iniciadas no Ads Manager; não equivale ao total recebido no WhatsApp", value: conversationCount(data.paid) },
   ].filter((row) => row.value > 0);
   renderBars("channel-bars", rows, "value", "label", (row) => row.note, "number");
 }
@@ -1088,7 +1107,7 @@ function renderPaidCampaigns(data) {
   const maxImpressions = Math.max(...rows.map((row) => Number(row.impressions || 0)), 1);
   container.className = "campaign-grid";
   container.replaceChildren(...rows.map((row) => {
-    const clickUpdates = META_CLICK_UPDATES[row.campaign] || [];
+    const clickUpdates = row.period === "Dezembro 2026" ? [] : META_CLICK_UPDATES[row.campaign] || [];
     const clickUpdateHtml = clickUpdates.length ? `
       <div class="campaign-update">
         <h4>Cliques no link · atualização Meta Ads</h4>
@@ -1107,7 +1126,7 @@ function renderPaidCampaigns(data) {
     const metrics = [
       ["Gasto", formatMetric(row.spend_brl, "currency")],
       [metricLabel, formatMetric(row.results)],
-      ...(typeof row.conversations_started === "number" && metricLabel !== "Conversas" ? [["Conversas atribuídas pelo Meta", formatMetric(row.conversations_started)]] : []),
+      ...(typeof row.conversations_started === "number" && (metricLabel !== "Conversas" || row.conversations_started !== row.results) ? [["Conversas atribuídas pelo Meta", formatMetric(row.conversations_started)]] : []),
       [`Custo/${metricLabel.toLowerCase()}`, cost ? formatMetric(cost, "currency") : "-"],
       ["Alcance", formatMetric(row.reach)],
     ];
