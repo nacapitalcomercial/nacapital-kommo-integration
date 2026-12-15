@@ -793,6 +793,10 @@ function formatMetric(value, type = "number") {
   return integer.format(value || 0);
 }
 
+function formatGoogleConversions(value) {
+  return Number(value) === 0 ? "0" : formatMetric(value, "decimal");
+}
+
 function byId(id) {
   return document.getElementById(id);
 }
@@ -1081,7 +1085,7 @@ function renderGoogleAds(data) {
   const cards = [
     ["Cliques", hasGoogle ? formatMetric(totals.clicks) : "—", hasGoogle ? "Cliques registrados nos anúncios de busca." : "Indisponível para este filtro."],
     ["Impressões", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.impressions)}` : "—", hasGoogle ? "Exibições dos anúncios no período selecionado." : "Indisponível para este filtro."],
-    ["Conversões", hasGoogle ? formatMetric(totals.conversions, "decimal") : "—", hasGoogle ? "Conversões atribuídas pelo Google Ads." : "Indisponível para este filtro."],
+    ["Conversões", hasGoogle ? formatGoogleConversions(totals.conversions) : "—", hasGoogle ? isJune && totals.conversions === 0 ? "Zero conversões atribuídas no relatório mensal de junho; cliques não equivalem a conversões." : "Conversões atribuídas pelo Google Ads." : "Indisponível para este filtro."],
     ["Valor consumido", hasGoogle ? `${rows.some((row) => row.approximate) ? "≈ " : ""}${formatMetric(totals.spend_brl, "currency")}` : "—", hasGoogle ? "Gasto das campanhas no período selecionado." : "Indisponível para este filtro."],
   ];
   byId("google-ads-cards").replaceChildren(...cards.map(([label, value, note]) => {
@@ -1092,10 +1096,10 @@ function renderGoogleAds(data) {
   }));
   const googleCampaignRows = (isDecember || isJuly || isJune) && data.campaign === "Todos" && canUseGoogle ? campaignRows : rows;
   byId("google-ads-campaigns").innerHTML = (isWeekly || isDecember || isJuly || isJune) && googleCampaignRows.length
-    ? `<table aria-label="Campanhas Google Ads no período selecionado"><thead><tr><th>Campanha</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead><tbody>${googleCampaignRows.map((row) => `<tr><td>${row.campaign}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${decimal.format(row.clicks / row.impressions * 100)}%</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${formatMetric(row.spend_brl / row.clicks, "currency")}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${row.conversions ? formatMetric(row.spend_brl / row.conversions, "currency") : "—"}</td></tr>`).join("")}${googleCampaignRows.length > 1 ? `<tr><th scope="row">Total</th><td>${formatMetric(totals.clicks)}</td><td>${formatMetric(totals.impressions)}</td><td>${decimal.format(totals.clicks / totals.impressions * 100)}%</td><td>${formatMetric(totals.spend_brl, "currency")}</td><td>${formatMetric(totals.spend_brl / totals.clicks, "currency")}</td><td>${formatMetric(totals.conversions, "decimal")}</td><td>${totals.conversions ? formatMetric(totals.spend_brl / totals.conversions, "currency") : "—"}</td></tr>` : ""}</tbody></table>`
+    ? `<table aria-label="Campanhas Google Ads no período selecionado"><thead><tr><th>Campanha</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead><tbody>${googleCampaignRows.map((row) => `<tr><td>${row.campaign}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${decimal.format(row.clicks / row.impressions * 100)}%</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${formatMetric(row.spend_brl / row.clicks, "currency")}</td><td>${formatGoogleConversions(row.conversions)}</td><td>${row.conversions ? formatMetric(row.spend_brl / row.conversions, "currency") : "—"}</td></tr>`).join("")}${googleCampaignRows.length > 1 ? `<tr><th scope="row">Total</th><td>${formatMetric(totals.clicks)}</td><td>${formatMetric(totals.impressions)}</td><td>${decimal.format(totals.clicks / totals.impressions * 100)}%</td><td>${formatMetric(totals.spend_brl, "currency")}</td><td>${formatMetric(totals.spend_brl / totals.clicks, "currency")}</td><td>${formatGoogleConversions(totals.conversions)}</td><td>${totals.conversions ? formatMetric(totals.spend_brl / totals.conversions, "currency") : "—"}</td></tr>` : ""}</tbody></table>`
     : "";
   byId("google-ads-history").innerHTML = !isWeekly && hasGoogle && data.campaign === "Todos"
-    ? `<div class="source-note"><strong>Histórico mensal conciliado</strong></div><table><thead><tr><th>Período</th><th>Cliques</th><th>Impressões</th><th>Conversões</th><th>Valor consumido</th><th>Fonte</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.period}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${row.source}</td></tr>`).join("")}</tbody></table>`
+    ? `<div class="source-note"><strong>Histórico mensal conciliado</strong></div><table><thead><tr><th>Período</th><th>Cliques</th><th>Impressões</th><th>Conversões</th><th>Valor consumido</th><th>Fonte</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.period}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${formatGoogleConversions(row.conversions)}</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${row.source}</td></tr>`).join("")}</tbody></table>`
     : "";
 }
 function renderBars(containerId, rows, valueKey, labelKey, subLabel, type = "number", className = "") {
@@ -1149,10 +1153,11 @@ function renderOrganic(data) {
 
 function renderPaidCampaigns(data) {
   const rows = [...data.paid].sort((a, b) => b.spend_brl - a.spend_brl);
-  byId("paid-count-label").textContent = `${rows.length} campanha${rows.length === 1 ? "" : "s"}`;
+  const juneSummary = data.period === "Junho 2026" && data.campaign === "Todos" && data.channel !== "Organico";
+  byId("paid-count-label").textContent = juneSummary ? "0 campanhas com entrega · 24 linhas verificadas" : `${rows.length} campanha${rows.length === 1 ? "" : "s"}`;
   const container = byId("campaign-bars");
   if (!rows.length) {
-    container.innerHTML = data.period === "Junho 2026" ? '<div class="empty">Nenhuma campanha Meta com entrega em junho; as 24 linhas do export mensal têm métricas zero.</div>' : '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
+    container.innerHTML = juneSummary ? `<article class="campaign-card"><div class="campaign-card-head"><h3>Junho de 2026 · sem veiculação registrada</h3><span class="campaign-status">24 linhas do export mensal verificadas</span></div><div class="metric-grid"><div class="metric-chip"><span>Gasto</span><strong>R$ 0,00</strong></div><div class="metric-chip"><span>Impressões</span><strong>0</strong></div><div class="metric-chip"><span>Alcance pago</span><strong>0</strong></div><div class="metric-chip"><span>Cliques no link</span><strong>0</strong></div><div class="metric-chip"><span>Conversas atribuídas</span><strong>0</strong></div></div><p class="source-note">${JUNE_META_SOURCE}. Sem entrega registrada no recorte; não confundir com métricas do perfil Instagram ou com o total do WhatsApp.</p></article>` : '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
     return;
   }
   const maxSpend = Math.max(...rows.map((row) => Number(row.spend_brl || 0)), 1);
@@ -1218,7 +1223,7 @@ function renderPaidCampaigns(data) {
 function renderTable(data) {
   const rows = [...data.paid].sort((a, b) => b.spend_brl - a.spend_brl);
   if (!rows.length) {
-    byId("paid-table").innerHTML = data.period === "Junho 2026" ? '<div class="empty">Nenhuma campanha Meta com entrega em junho; as 24 linhas do export mensal têm métricas zero.</div>' : '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
+    byId("paid-table").innerHTML = data.period === "Junho 2026" && data.campaign === "Todos" && data.channel !== "Organico" ? `<div class="empty">Nenhuma campanha com entrega em junho. O resumo acima consolida as 24 linhas do export mensal, sem contar linhas inativas como campanhas veiculadas. Fonte: ${JUNE_META_SOURCE}.</div>` : '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
     return;
   }
   const trs = rows.map((row) => `

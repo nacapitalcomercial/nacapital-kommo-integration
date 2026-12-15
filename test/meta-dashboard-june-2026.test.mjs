@@ -35,11 +35,18 @@ assert.match(elements.get("management-cards").children[3].innerHTML, /<strong>0<
 assert.match(elements.get("management-cards").children[1].innerHTML, /indisponível/);
 assert.match(elements.get("organic-bars").innerHTML, /não disponível/);
 assert.match(elements.get("google-ads-cards").children[0].innerHTML, /97/);
+assert.match(elements.get("google-ads-cards").children[2].innerHTML, /<strong>0<\/strong>/);
+assert.match(elements.get("google-ads-cards").children[2].innerHTML, /cliques não equivalem a conversões/);
 assert.match(elements.get("google-ads-campaigns").innerHTML, /Campanha pesquisa ES/);
+assert.match(elements.get("google-ads-campaigns").innerHTML, /<td>0<\/td>/);
 assert.doesNotMatch(elements.get("google-ads-campaigns").innerHTML, /∞|NaN/);
 assert.match(elements.get("campaign-bars").innerHTML, /24 linhas/);
+assert.match(elements.get("campaign-bars").innerHTML, /Cliques no link<\/span><strong>0<\/strong>/);
+assert.match(elements.get("campaign-bars").innerHTML, /Conversas atribuídas<\/span><strong>0<\/strong>/);
+assert.match(elements.get("paid-count-label").textContent, /0 campanhas com entrega/);
 elements.get("campaign-filter").value = "MVP | Search | Coworking Vitória";
 dashboard.render();
 assert.match(elements.get("google-ads-cards").children[0].innerHTML, /80/);
 assert.match(elements.get("google-ads-cards").children[3].innerHTML, /174,98/);
+assert.doesNotMatch(elements.get("campaign-bars").innerHTML, /24 linhas/);
 console.log("June dashboard data, filters, and zero-value display validated.");
