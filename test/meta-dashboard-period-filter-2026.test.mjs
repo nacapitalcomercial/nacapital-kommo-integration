@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const html = readFileSync(new URL("../docs/meta-ads-ultimo-mes/index.html", import.meta.url), "utf8");
+assert.match(html, /<h1>Painel de mídia<\/h1>/);
+assert.match(html, /<details class="hero-methodology">\s*<summary>Fontes e critérios<\/summary>/);
+assert.match(html, /Instagram Insights<\/a>.*Meta Ads Manager<\/a>.*Google Ads<\/a>/s);
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script);
 const code = script.replace(/\nsetupFilters\(\);\s*render\(\);\s*$/, "");

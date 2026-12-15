@@ -78,6 +78,16 @@
       line-height: 1.55;
       max-width: 720px;
     }
+    .hero-methodology {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .hero-methodology summary {
+      color: var(--blue);
+      cursor: pointer;
+      font-weight: 700;
+    }
     .filters {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -558,12 +568,14 @@
   <section class="hero">
     <div>
       <div class="eyebrow">NaCapital mídia</div>
-      <h1>Painel de mídia NaCapital</h1>
-      <p class="subtitle">
-        Fotografia das métricas do perfil Instagram, das campanhas Meta e da conta Google Ads. Google Ads exportado até 14/12/2026, Meta Ads até 13/12; Instagram Insights de janeiro a junho consultado em 15/12 e dezembro disponível até 06/12. Não há sincronização automática.
-      </p>
-      <p class="source-note">Janeiro a junho: perfil Instagram no Meta Insights e exports mensais de Meta Ads e Google Ads. O perfil de janeiro foi consultado de 01 a 31/01 e o de fevereiro de 01 a 28/02; valores exibidos em mil pela Meta são arredondados. Janeiro tem uma campanha Meta e três campanhas Google com entrega; março tem quatro campanhas Meta e duas campanhas Google; abril e maio não tiveram entrega paga registrada. Alcance do perfil e das campanhas é soma operacional, não deduplicada. Julho: Meta Ads e Google Ads de 01 a 31/07; perfil Instagram apenas de 01 a 23/07, conforme relatório secundário. Dezembro parcial: Meta Ads de 01 a 13/12, Google Ads de 01 a 14/12 e Instagram Insights de 01 a 06/12. Não some relatórios sobrepostos nem dados do Ad Center às campanhas exportadas.</p>
-      <p class="source-note">Abrir fontes oficiais: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>. Confira o período em cada conta; esta página não sincroniza em tempo real.</p>
+      <h1>Painel de mídia</h1>
+      <p class="subtitle">Instagram, Meta Ads e Google Ads em uma só visão.</p>
+      <p class="source-note">Atualização manual. Dezembro parcial: Instagram até 06/12, Meta até 13/12 e Google até 14/12.</p>
+      <details class="hero-methodology">
+        <summary>Fontes e critérios</summary>
+        <p>Janeiro a junho: Insights do perfil e exports mensais de anúncios. Julho: perfil até 23/07; anúncios até 31/07. Valores exibidos em mil são arredondados. A soma do alcance das campanhas não é deduplicada; não some relatórios sobrepostos.</p>
+        <p class="source-note">Fontes: <a href="https://business.facebook.com/latest/insights/results?business_id=1061507697855675&amp;asset_id=17841416711983429" target="_blank" rel="noopener noreferrer">Instagram Insights</a> · <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=639101696622735&amp;business_id=1061507697855675" target="_blank" rel="noopener noreferrer">Meta Ads Manager</a> · <a href="https://ads.google.com/aw/overview?ocid=613336736&amp;authuser=0" target="_blank" rel="noopener noreferrer">Google Ads</a>.</p>
+      </details>
     </div>
     <div class="filters" aria-label="Filtros do relatorio">
       <label>Canal
