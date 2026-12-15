@@ -918,26 +918,9 @@ function setupFilters() {
   const channels = ["Todos", "Organico", "Pago", "Historico pago"];
   byId("channel-filter").replaceChildren(...channels.map((item) => option(item, channelLabels[item] || item)));
 
-  const periods = unique([
-    ...REPORT_DATA.organicRows.map((row) => row.period),
-    ...REPORT_DATA.paidRows.map((row) => row.period),
-    ...REPORT_DATA.billingRows.map((row) => row.period),
-  ]).sort((left, right) => {
-    const leftMonth = parseMonthPeriod(left);
-    const rightMonth = parseMonthPeriod(right);
-    if (leftMonth && rightMonth) {
-      return new Date(rightMonth.year, rightMonth.month, 1) - new Date(leftMonth.year, leftMonth.month, 1);
-    }
-    if (leftMonth) return -1;
-    if (rightMonth) return 1;
-    return left.localeCompare(right, "pt-BR");
-  });
-  byId("period-filter").replaceChildren(
-    option("Todos", "Todos os períodos"),
-    option(GOOGLE_WEEKLY_PERIOD, `Semana ${GOOGLE_WEEKLY_PERIOD} · Google Ads`),
-    ...periods.map((item) => option(item)),
-  );
-  byId("period-filter").value = periods.includes(REPORT_DATA.defaultPeriod) ? REPORT_DATA.defaultPeriod : "Todos";
+  const periods = [...MONTH_NAMES].reverse().map((month) => `${month} 2026`);
+  byId("period-filter").replaceChildren(...periods.map((item) => option(item)));
+  byId("period-filter").value = periods.includes(REPORT_DATA.defaultPeriod) ? REPORT_DATA.defaultPeriod : periods[0];
 
   refreshCampaignOptions();
   byId("channel-filter").addEventListener("change", () => {
