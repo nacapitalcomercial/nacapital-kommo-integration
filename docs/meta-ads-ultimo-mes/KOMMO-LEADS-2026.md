@@ -11,6 +11,7 @@ O quadro usa `kommo-leads-2026.js`, gerado por `scripts/export-kommo-lead-arriva
 - WhatsApp sozinho nao revela a origem. Falta de origem fica em `Nao sabemos`, nao em organico.
 - Campos do Kommo podem ser editados apos a criacao do lead; o quadro e um retrato da classificacao disponivel na data da extracao. Dezembro de 2026 e parcial.
 - O filtro `Ano inteiro` soma os 12 meses; qualquer conjunto de meses pode ser marcado, inclusive meses nao consecutivos. Cada lead pertence a um unico mes de criacao, portanto a soma nao duplica IDs.
+- A tabela de auditoria no painel expoe as 12 linhas mensais e as sete categorias, com os meses selecionados destacados e totais anuais no rodape. A soma das linhas e colunas deve coincidir com o total de leads. Ela nao e uma conciliacao por ID com o painel comercial antigo, que foi importado de planilhas e usa outra fonte e outras categorias (incluindo `Ligacao`).
 
 ## Atualizar
 
