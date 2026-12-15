@@ -535,8 +535,8 @@
       border-radius: 28px;
       box-shadow: var(--shadow);
     }
-    .trend-meta { --trend-color: var(--orange); --trend-tint: rgba(244, 122, 50, 0.1); }
-    .trend-google { --trend-color: var(--blue); --trend-tint: rgba(47, 127, 182, 0.1); }
+    .trend-meta { --series-0: var(--orange); --series-1: #278d86; }
+    .trend-google { --series-0: var(--blue); --series-1: #d64d39; }
     .trend-head {
       display: flex;
       align-items: start;
@@ -546,40 +546,46 @@
     }
     .trend-head h2 { margin-top: 8px; }
     .trend-head p { color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
-    .trend-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .trend-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
     .trend-controls button {
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 16px;
       background: var(--card);
       color: var(--navy);
       cursor: pointer;
       font: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 9px 13px;
+      padding: 14px;
+      min-height: 95px;
+      text-align: left;
+      transition: background .18s ease, border-color .18s ease;
     }
-    .trend-controls button[aria-pressed="true"] {
-      border-color: var(--trend-color);
-      background: var(--trend-tint);
-      color: var(--navy);
-    }
+    .trend-controls button[aria-pressed="true"].series-0 { border-color: var(--series-0); background: var(--series-0); color: #fff; }
+    .trend-controls button[aria-pressed="true"].series-1 { border-color: var(--series-1); background: var(--series-1); color: #fff; }
+    .trend-card-name { display: block; font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .trend-controls strong { display: block; margin-top: 10px; font-size: clamp(19px, 2vw, 26px); line-height: 1.1; }
+    .trend-axis-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
     .trend-plot { overflow-x: auto; margin-top: 18px; }
     .trend-line { display: block; width: 100%; min-width: 780px; height: auto; }
     .trend-gridline { stroke: var(--line); stroke-width: 1; }
-    .trend-guide { stroke: var(--trend-color); stroke-width: 1; stroke-dasharray: 4 5; opacity: .5; }
-    .trend-line-path { fill: none; stroke: var(--trend-color); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-    .trend-dot { fill: var(--card); stroke: var(--trend-color); stroke-width: 3; }
-    .trend-point.is-selected .trend-dot { fill: var(--trend-color); }
+    .trend-guide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 5; }
+    .trend-line-path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .trend-line-path.series-0, .trend-dot.series-0 { stroke: var(--series-0); }
+    .trend-line-path.series-1, .trend-dot.series-1 { stroke: var(--series-1); }
+    .trend-dot { fill: var(--card); stroke-width: 3; }
+    .trend-point.is-selected .trend-dot.series-0 { fill: var(--series-0); }
+    .trend-point.is-selected .trend-dot.series-1 { fill: var(--series-1); }
     .trend-point { cursor: pointer; }
     .trend-point text, .trend-tick { fill: var(--muted); font-family: inherit; font-size: 12px; }
+    .trend-tick.series-0 { fill: var(--series-0); }
+    .trend-tick.series-1 { fill: var(--series-1); }
     .trend-point.is-selected text { fill: var(--navy); font-weight: 700; }
     .trend-point:focus-visible { outline: none; }
     .trend-point:focus-visible .trend-dot { stroke: var(--navy); stroke-width: 5; }
     .trend-hit { fill: transparent; }
     .trend-current { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
-    .trend-current strong { color: var(--navy); font-size: 18px; }
+    .trend-current strong { color: var(--navy); }
     .trend-controls button:focus-visible {
-      outline: 3px solid var(--trend-color);
+      outline: 3px solid var(--navy);
       outline-offset: 2px;
     }
     .empty {
@@ -611,6 +617,7 @@
       .management-period { white-space: normal; }
       .google-panel { padding: 22px; border-radius: 22px; }
       .trend-panel { padding: 22px; border-radius: 22px; }
+      .trend-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .google-grid { grid-template-columns: 1fr; }
       .google-period { white-space: normal; }
       .metric-grid { grid-template-columns: 1fr; }
@@ -662,9 +669,10 @@
 
   <section class="trend-panel trend-meta" aria-label="Evolução mensal Meta e Instagram">
     <div class="trend-head">
-      <div><div class="eyebrow">Meta e Instagram</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas; selecione um indicador ou mês.</p></div>
-      <div class="trend-controls" id="meta-trend-controls" aria-label="Indicador do gráfico Meta"></div>
+      <div><div class="eyebrow">Meta e Instagram</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas. Selecione até dois indicadores para comparar.</p></div>
     </div>
+    <div class="trend-controls" id="meta-trend-controls" aria-label="Indicadores do gráfico Meta"></div>
+    <p class="trend-axis-note" id="meta-trend-axes"></p>
     <div class="trend-plot" id="meta-trend-plot"></div>
     <p class="trend-current" id="meta-trend-current"></p>
     <p class="source-note">Dezembro e o perfil de julho têm recortes parciais. Alcance do perfil não isola orgânico; alcance das campanhas não é deduplicado.</p>
@@ -690,9 +698,10 @@
 
   <section class="trend-panel trend-google" aria-label="Evolução mensal Google Ads">
     <div class="trend-head">
-      <div><div class="eyebrow">Google Ads</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas; selecione um indicador ou mês.</p></div>
-      <div class="trend-controls" id="google-trend-controls" aria-label="Indicador do gráfico Google"></div>
+      <div><div class="eyebrow">Google Ads</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas. Selecione até dois indicadores para comparar.</p></div>
     </div>
+    <div class="trend-controls" id="google-trend-controls" aria-label="Indicadores do gráfico Google"></div>
+    <p class="trend-axis-note" id="google-trend-axes"></p>
     <div class="trend-plot" id="google-trend-plot"></div>
     <p class="trend-current" id="google-trend-current"></p>
     <p class="source-note">Dezembro é parcial. Conversões são atribuídas pelo Google Ads, não equivalem a conversas recebidas.</p>
@@ -1140,7 +1149,7 @@ const TREND_METRICS = {
     { key: "spend", label: "Gasto" },
   ],
 };
-const trendSelection = { meta: "reach", google: "clicks" };
+const trendSelection = { meta: ["reach", "spend"], google: ["clicks", "impressions"] };
 
 function monthlyMetaMetrics(period) {
   const profile = REPORT_DATA.organicRows.find((row) => row.period === period && row.metric === "Alcance" && row.scope !== "ytd");
@@ -1176,62 +1185,86 @@ function trendCompact(value, metric, approximate = false) {
   return `${approximate ? "≈ " : ""}${metric === "spend" ? "R$ " : ""}${compact}`;
 }
 
-function renderTrendChart(kind, selectedPeriod) {
-  const metrics = TREND_METRICS[kind];
-  const currentMetric = trendSelection[kind];
-  const metricLabel = metrics.find((item) => item.key === currentMetric).label;
-  const months = MONTH_NAMES.map((name) => `${name} 2026`);
-  const values = months.map((period) => kind === "meta" ? monthlyMetaMetrics(period) : monthlyGoogleMetrics(period));
-  const maximum = Math.max(0, ...values.map((item) => item[currentMetric] ?? 0));
-  const chartLeft = 78;
-  const chartRight = 950;
-  const chartTop = 30;
-  const chartBottom = 180;
-  const points = values.map((item, index) => {
-    const value = item[currentMetric];
-    return {
-      x: chartLeft + index * (chartRight - chartLeft) / 11,
-      y: value === null || maximum === 0 ? chartBottom : chartBottom - value / maximum * (chartBottom - chartTop),
-      value,
-    };
-  });
-  const paths = [];
-  let segment = [];
+function trendSeriesPath(points) {
+  const segments = [];
+  let current = [];
   for (const point of points) {
     if (point.value === null) {
-      if (segment.length) paths.push(segment);
-      segment = [];
-    } else segment.push(point);
+      if (current.length) segments.push(current);
+      current = [];
+    } else current.push(point);
   }
-  if (segment.length) paths.push(segment);
+  if (current.length) segments.push(current);
+  return segments.map((segment) => {
+    const first = segment[0];
+    return `M${first.x.toFixed(1)} ${first.y.toFixed(1)}${segment.slice(1).map((point, index) => {
+      const previous = segment[index];
+      const middle = (previous.x + point.x) / 2;
+      return ` C${middle.toFixed(1)} ${previous.y.toFixed(1)} ${middle.toFixed(1)} ${point.y.toFixed(1)} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+    }).join("")}`;
+  });
+}
+
+function renderTrendChart(kind, selectedPeriod) {
+  const metrics = TREND_METRICS[kind];
+  const selected = trendSelection[kind];
+  const months = MONTH_NAMES.map((name) => `${name} 2026`);
+  const values = months.map((period) => kind === "meta" ? monthlyMetaMetrics(period) : monthlyGoogleMetrics(period));
+  const chartLeft = 78;
+  const chartRight = 880;
+  const chartTop = 30;
+  const chartBottom = 180;
+  const series = selected.map((key, seriesIndex) => {
+    const metric = metrics.find((item) => item.key === key);
+    const maximum = Math.max(0, ...values.map((item) => item[key] ?? 0));
+    const points = values.map((item, index) => {
+      const value = item[key];
+      return {
+        x: chartLeft + index * (chartRight - chartLeft) / 11,
+        y: value === null || maximum === 0 ? chartBottom : chartBottom - value / maximum * (chartBottom - chartTop),
+        value,
+      };
+    });
+    return { key, label: metric.label, index: seriesIndex, maximum, points, paths: trendSeriesPath(points) };
+  });
+  const selectedIndex = months.indexOf(selectedPeriod);
   const controls = byId(`${kind}-trend-controls`);
-  controls.innerHTML = metrics.map(({ key, label }) => `<button type="button" data-metric="${key}" aria-pressed="${key === currentMetric}">${label}</button>`).join("");
+  controls.innerHTML = metrics.map(({ key, label }) => {
+    const seriesIndex = selected.indexOf(key);
+    const item = selectedIndex < 0 ? null : values[selectedIndex];
+    const value = item ? item[key] : null;
+    const approximate = kind === "meta" && key === "reach" && item?.approximate;
+    return `<button type="button" class="${seriesIndex < 0 ? "" : `series-${seriesIndex}`}" data-metric="${key}" aria-pressed="${seriesIndex >= 0}" aria-label="${label}: ${trendExact(value, key, approximate)}; ${seriesIndex < 0 ? "mostrar no gráfico" : "visível no gráfico"}"><span class="trend-card-name">${label}</span><strong>${value === null ? "—" : trendExact(value, key, approximate)}</strong></button>`;
+  }).join("");
   controls.onclick = (event) => {
     const button = event.target.closest("button[data-metric]");
     if (!button) return;
-    trendSelection[kind] = button.dataset.metric;
+    const key = button.dataset.metric;
+    trendSelection[kind] = selected.includes(key)
+      ? selected.length === 1 ? selected : selected.filter((item) => item !== key)
+      : [...selected.slice(-1), key];
     renderTrendChart(kind, byId("period-filter").value);
   };
+  byId(`${kind}-trend-axes`).textContent = series.length === 2
+    ? `Escalas independentes: ${series[0].label} à esquerda; ${series[1].label} à direita. Toque em um mês para filtrar.`
+    : `${series[0].label} à esquerda. Toque em outro cartão para comparar duas métricas.`;
   const plot = byId(`${kind}-trend-plot`);
-  plot.innerHTML = `<svg class="trend-line" viewBox="0 0 960 236" role="group" aria-label="Gráfico de linha: ${metricLabel} por mês em 2026">
+  plot.innerHTML = `<svg class="trend-line" viewBox="0 0 960 236" role="group" aria-label="Gráfico de linha: ${series.map((item) => item.label).join(" e ")} por mês em 2026, com escalas independentes">
     <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="${chartTop}" y2="${chartTop}" />
     <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="105" y2="105" />
     <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="${chartBottom}" y2="${chartBottom}" />
-    <text class="trend-tick" x="68" y="34" text-anchor="end">${maximum ? trendCompact(maximum, currentMetric) : ""}</text>
-    <text class="trend-tick" x="68" y="184" text-anchor="end">0</text>
-    ${points.map((point, index) => months[index] === selectedPeriod ? `<line class="trend-guide" x1="${point.x}" x2="${point.x}" y1="${chartTop}" y2="${chartBottom}" />` : "").join("")}
-    ${paths.map((line) => `<path class="trend-line-path" d="${line.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ")}" />`).join("")}
+    ${series.map((item) => `<text class="trend-tick series-${item.index}" x="${item.index ? 890 : 68}" y="34" text-anchor="${item.index ? "start" : "end"}">${item.maximum ? trendCompact(item.maximum, item.key) : ""}</text><text class="trend-tick series-${item.index}" x="${item.index ? 890 : 68}" y="184" text-anchor="${item.index ? "start" : "end"}">0</text>`).join("")}
+    ${selectedIndex >= 0 ? `<line class="trend-guide" x1="${series[0].points[selectedIndex].x}" x2="${series[0].points[selectedIndex].x}" y1="${chartTop}" y2="${chartBottom}" />` : ""}
+    ${series.map((item) => item.paths.map((path) => `<path class="trend-line-path series-${item.index}" d="${path}" />`).join("")).join("")}
     ${months.map((period, index) => {
-    const item = values[index];
-    const { x, y, value } = points[index];
-    const approximate = kind === "meta" && currentMetric === "reach" && item.approximate;
-    const partial = period === "Dezembro 2026" || (kind === "meta" && currentMetric === "reach" && period === "Julho 2026");
-    const selected = period === selectedPeriod;
-    return `<g class="trend-point${selected ? " is-selected" : ""}" data-period="${period}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="${period}: ${metricLabel}, ${trendExact(value, currentMetric, approximate)}${partial ? ", período parcial" : ""}">
-      <title>${period}: ${trendExact(value, currentMetric, approximate)}${partial ? " (parcial)" : ""}</title>
-      <circle class="trend-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" />
-      ${value === null ? `<text x="${x.toFixed(1)}" y="178" text-anchor="middle">—</text>` : `<circle class="trend-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${selected ? 7 : 5}" />`}
-      ${selected && value !== null ? `<text x="${x.toFixed(1)}" y="${y < 48 ? y + 26 : y - 13}" text-anchor="${index === 0 ? "start" : index === 11 ? "end" : "middle"}">${trendCompact(value, currentMetric, approximate)}</text>` : ""}
+    const x = series[0].points[index].x;
+    const partial = period === "Dezembro 2026" || (kind === "meta" && selected.includes("reach") && period === "Julho 2026");
+    const isSelected = period === selectedPeriod;
+    const details = series.map((item) => `${item.label}: ${trendExact(item.points[index].value, item.key, kind === "meta" && item.key === "reach" && values[index].approximate)}`).join("; ");
+    return `<g class="trend-point${isSelected ? " is-selected" : ""}" data-period="${period}" role="button" tabindex="0" aria-pressed="${isSelected}" aria-label="${period}: ${details}${partial ? "; período parcial" : ""}">
+      <title>${period}: ${details}${partial ? " (parcial)" : ""}</title>
+      <rect class="trend-hit" x="${(x - 22).toFixed(1)}" y="${chartTop}" width="44" height="${chartBottom - chartTop + 35}" />
+      ${series.map((item) => item.points[index].value === null ? "" : `<circle class="trend-dot series-${item.index}" cx="${x.toFixed(1)}" cy="${item.points[index].y.toFixed(1)}" r="${isSelected ? 6 : 4}" />`).join("")}
       <text x="${x.toFixed(1)}" y="218" text-anchor="middle">${MONTH_NAMES[index].slice(0, 3)}${partial ? "*" : ""}</text>
     </g>`;
   }).join("")}</svg>`;
@@ -1251,11 +1284,8 @@ function renderTrendChart(kind, selectedPeriod) {
     refreshCampaignOptions();
     render();
   };
-  const index = months.indexOf(selectedPeriod);
-  const value = index < 0 ? null : values[index][currentMetric];
-  const approximate = index >= 0 && kind === "meta" && currentMetric === "reach" && values[index].approximate;
-  const partial = selectedPeriod === "Dezembro 2026" || (kind === "meta" && currentMetric === "reach" && selectedPeriod === "Julho 2026");
-  byId(`${kind}-trend-current`).innerHTML = `${metricLabel} · ${selectedPeriod}: <strong>${trendExact(value, currentMetric, approximate)}</strong>${partial ? " · recorte parcial" : ""}`;
+  const partial = selectedPeriod === "Dezembro 2026" || (kind === "meta" && selected.includes("reach") && selectedPeriod === "Julho 2026");
+  byId(`${kind}-trend-current`).innerHTML = `${selectedPeriod}: ${series.map((item) => `<strong>${item.label}: ${trendExact(selectedIndex < 0 ? null : values[selectedIndex][item.key], item.key, selectedIndex >= 0 && kind === "meta" && item.key === "reach" && values[selectedIndex].approximate)}</strong>`).join(" · ")}${partial ? " · recorte parcial" : ""}`;
 }
 
 function parseMonthPeriod(label) {
