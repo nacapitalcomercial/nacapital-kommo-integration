@@ -10,6 +10,7 @@ O quadro usa `kommo-leads-2026.js`, gerado por `scripts/export-kommo-lead-arriva
 - `Instagram`, `Google`, `Indicacao`, `Eventos` e `Base / Retorno` sem rastro pago dependem de origem declarada ou etiqueta explicita. Interesse no produto Eventos nao e origem Evento.
 - WhatsApp sozinho nao revela a origem. Falta de origem fica em `Nao sabemos`, nao em organico.
 - Campos do Kommo podem ser editados apos a criacao do lead; o quadro e um retrato da classificacao disponivel na data da extracao. Dezembro de 2026 e parcial.
+- O filtro `Ano inteiro` soma os 12 meses; qualquer conjunto de meses pode ser marcado, inclusive meses nao consecutivos. Cada lead pertence a um unico mes de criacao, portanto a soma nao duplica IDs.
 
 ## Atualizar
 

@@ -603,8 +603,20 @@
     .kommo-head h2 { margin-top: 8px; }
     .kommo-head p { max-width: 640px; margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
     .kommo-filters { display: flex; flex-wrap: wrap; gap: 10px; }
-    .kommo-filters label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .kommo-filters > label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
     .kommo-filters select { min-width: 160px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--navy); font: inherit; font-size: 14px; }
+    .kommo-month-picker { position: relative; min-width: 210px; }
+    .kommo-filter-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .kommo-month-picker summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 41px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--navy); background: var(--card); cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; }
+    .kommo-month-picker summary::-webkit-details-marker { display: none; }
+    .kommo-month-picker summary::after { content: "⌄"; font-size: 18px; line-height: 12px; }
+    .kommo-month-picker summary:focus-visible, .kommo-month-menu input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .kommo-month-menu { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: min(340px, 90vw); padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+    .kommo-month-menu label { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; color: var(--navy); cursor: pointer; font-size: 13px; }
+    .kommo-month-menu label:hover { background: var(--soft); }
+    .kommo-month-menu input { accent-color: var(--blue); }
+    .kommo-all-months { border-bottom: 1px solid var(--line); font-weight: 800; }
+    .kommo-month-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 265px; overflow-y: auto; }
     .kommo-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin: 24px 0 18px; color: var(--muted); }
     .kommo-summary strong { color: var(--navy); font-size: clamp(30px, 4vw, 46px); line-height: 1; }
     .kommo-bars { display: grid; gap: 10px; }
@@ -652,7 +664,8 @@
       .trend-panel { padding: 22px; border-radius: 22px; }
       .trend-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kommo-panel { padding: 22px; border-radius: 22px; }
-      .kommo-filters, .kommo-filters label, .kommo-filters select { width: 100%; }
+      .kommo-filters, .kommo-filters > label, .kommo-filters select, .kommo-month-picker { width: 100%; }
+      .kommo-month-menu { left: 0; right: auto; width: 100%; }
       .kommo-row { grid-template-columns: minmax(100px, 125px) minmax(0, 1fr) 32px; gap: 8px; padding: 9px; }
       .google-grid { grid-template-columns: 1fr; }
       .google-period { white-space: normal; }
@@ -751,7 +764,16 @@
         <p>Leads criados em 2026, sem duplicar IDs. Os filtros deste quadro são independentes dos filtros de mídia acima.</p>
       </div>
       <div class="kommo-filters">
-        <label>Mês de criação<select id="kommo-month-filter"></select></label>
+        <div class="kommo-month-picker">
+          <span class="kommo-filter-label">Meses de criação</span>
+          <details id="kommo-month-details">
+            <summary id="kommo-month-summary">Selecione os meses</summary>
+            <div class="kommo-month-menu">
+              <label class="kommo-all-months"><input type="checkbox" id="kommo-all-months"> Ano inteiro</label>
+              <div class="kommo-month-options" id="kommo-month-options"></div>
+            </div>
+          </details>
+        </div>
         <label>Categoria<select id="kommo-category-filter"></select></label>
       </div>
     </div>
@@ -1676,13 +1698,45 @@ function setupKommoFilters() {
   const report = globalThis.KOMMO_LEADS_2026;
   if (!report) return;
   const months = MONTH_NAMES.map((name, index) => ({ key: `2026-${String(index + 1).padStart(2, "0")}`, label: `${name} 2026` }));
-  byId("kommo-month-filter").replaceChildren(...months.map((month) => option(month.key, month.label)));
   const mainMonth = months.find((month) => month.label === byId("period-filter").value);
-  byId("kommo-month-filter").value = mainMonth?.key || months[months.length - 1].key;
+  kommoSelectedMonths = new Set([mainMonth?.key || months[months.length - 1].key]);
+  byId("kommo-month-options").innerHTML = months.map((month) => `<label><input type="checkbox" data-kommo-month="${month.key}" value="${month.key}"> ${month.label}</label>`).join("");
   byId("kommo-category-filter").replaceChildren(option("Todas", "Todas as categorias"), ...report.categories.map((category) => option(category)));
   byId("kommo-category-filter").value = "Todas";
-  byId("kommo-month-filter").addEventListener("change", renderKommoChart);
+  byId("kommo-all-months").addEventListener("change", (event) => setKommoMonths(event.target.checked ? months.map((month) => month.key) : []));
+  byId("kommo-month-options").addEventListener("change", (event) => {
+    const month = event.target.dataset.kommoMonth;
+    if (!month) return;
+    const next = new Set(kommoSelectedMonths);
+    if (event.target.checked) next.add(month);
+    else next.delete(month);
+    setKommoMonths([...next]);
+  });
   byId("kommo-category-filter").addEventListener("change", renderKommoChart);
+  syncKommoMonthPicker();
+}
+
+let kommoSelectedMonths = new Set();
+
+function setKommoMonths(months) {
+  const valid = new Set(MONTH_NAMES.map((_, index) => `2026-${String(index + 1).padStart(2, "0")}`));
+  kommoSelectedMonths = new Set(months.filter((month) => valid.has(month)));
+  syncKommoMonthPicker();
+  renderKommoChart();
+}
+
+function syncKommoMonthPicker() {
+  const count = kommoSelectedMonths.size;
+  const summary = byId("kommo-month-summary");
+  summary.textContent = count === 12 ? "Ano inteiro · 12 meses" : count === 0 ? "Selecione meses" : count === 1
+    ? `${MONTH_NAMES[Number([...kommoSelectedMonths][0].slice(5)) - 1]} 2026`
+    : `${count} meses selecionados`;
+  summary.title = [...kommoSelectedMonths].sort().map((month) => `${MONTH_NAMES[Number(month.slice(5)) - 1]} 2026`).join(", ");
+  byId("kommo-all-months").checked = count === 12;
+  byId("kommo-all-months").indeterminate = count > 0 && count < 12;
+  byId("kommo-month-options").querySelectorAll("input[data-kommo-month]").forEach((input) => {
+    input.checked = kommoSelectedMonths.has(input.value);
+  });
 }
 
 function renderKommoChart() {
@@ -1691,16 +1745,16 @@ function renderKommoChart() {
     byId("kommo-bars").innerHTML = '<div class="empty">A exportação agregada do Kommo não está disponível nesta cópia do painel.</div>';
     return;
   }
-  const month = byId("kommo-month-filter").value;
   const category = byId("kommo-category-filter").value || "Todas";
-  const counts = report.months[month];
-  if (!counts) return;
+  const months = [...kommoSelectedMonths].sort();
+  const counts = Object.fromEntries(report.categories.map((item) => [item, months.reduce((total, month) => total + (report.months[month]?.[item] || 0), 0)]));
   const categories = category === "Todas" ? report.categories : report.categories.filter((item) => item === category);
   const monthTotal = report.categories.reduce((total, item) => total + counts[item], 0);
   const selectedTotal = categories.reduce((total, item) => total + counts[item], 0);
   const maximum = Math.max(1, ...report.categories.map((item) => counts[item]));
-  const monthName = `${MONTH_NAMES[Number(month.slice(5)) - 1]} 2026`;
-  byId("kommo-summary").innerHTML = `<strong>${formatMetric(selectedTotal)}</strong><span>${category === "Todas" ? "leads criados" : `leads de ${category}`} em ${monthName} · ${formatMetric(monthTotal)} no mês · ${formatMetric(report.total)} no ano até a extração</span>`;
+  const periodLabel = months.length === 12 ? "no ano de 2026" : months.length === 1
+    ? `em ${MONTH_NAMES[Number(months[0].slice(5)) - 1]} 2026` : `nos ${months.length} meses selecionados`;
+  byId("kommo-summary").innerHTML = months.length ? `<strong>${formatMetric(selectedTotal)}</strong><span>${category === "Todas" ? "leads criados" : `leads de ${category}`} ${periodLabel} · ${formatMetric(monthTotal)} no recorte${months.length === 12 ? "" : ` · ${formatMetric(report.total)} no ano até a extração`}</span>` : '<span>Selecione um ou mais meses para ver as chegadas de leads.</span>';
   const descriptions = {
     Instagram: "Origem declarada, sem rastro pago Meta",
     Google: "Origem Google declarada ou rastro pago",
@@ -1710,11 +1764,11 @@ function renderKommoChart() {
     "Não sabemos": "Sem evidência suficiente para atribuir",
     Eventos: "Origem Evento declarada no Kommo",
   };
-  byId("kommo-bars").innerHTML = categories.map((item) => {
+  byId("kommo-bars").innerHTML = months.length ? categories.map((item) => {
     const count = counts[item];
     const index = report.categories.indexOf(item);
-    return `<div class="kommo-row category-${index}"><div class="kommo-row-label">${item}<small>${descriptions[item]}</small></div><div class="kommo-track" role="img" aria-label="${item}: ${formatMetric(count)} de ${formatMetric(monthTotal)} leads no mês"><span class="kommo-fill" style="width:${count / maximum * 100}%"></span></div><div class="kommo-count">${formatMetric(count)}</div></div>`;
-  }).join("");
+    return `<div class="kommo-row category-${index}"><div class="kommo-row-label">${item}<small>${descriptions[item]}</small></div><div class="kommo-track" role="img" aria-label="${item}: ${formatMetric(count)} de ${formatMetric(monthTotal)} leads no recorte"><span class="kommo-fill" style="width:${count / maximum * 100}%"></span></div><div class="kommo-count">${formatMetric(count)}</div></div>`;
+  }).join("") : "";
   const extractedAt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(report.asOf));
   byId("kommo-source").textContent = `Fonte: ${report.source}. Extraído em ${extractedAt}. Um lead por ID, conforme mês de criação; dezembro é parcial. ${formatMetric(report.totals["Não sabemos"])} de ${formatMetric(report.total)} leads do ano estão sem origem suficiente. Isso não significa tráfego orgânico. Interesse no serviço Eventos não é origem Evento.`;
 }

@@ -26,24 +26,37 @@ const document = {
       value: "", innerHTML: "", textContent: "", children: [],
       replaceChildren(...children) { this.children = children; this.value = children[0]?.value || ""; },
       addEventListener() {},
+      querySelectorAll() { return []; },
     });
     return elements.get(id);
   },
   createElement() { return { value: "", textContent: "" }; },
 };
-const dashboard = vm.runInNewContext(`${dataFile}\n${code}\n({ setupKommoFilters, renderKommoChart })`, { document });
+const dashboard = vm.runInNewContext(`${dataFile}\n${code}\n({ setupKommoFilters, renderKommoChart, setKommoMonths })`, { document });
 document.getElementById("period-filter").value = "Dezembro 2026";
 dashboard.setupKommoFilters();
-assert.equal(elements.get("kommo-month-filter").children.length, 12);
+assert.equal((elements.get("kommo-month-options").innerHTML.match(/data-kommo-month=/g) || []).length, 12);
 assert.equal(elements.get("kommo-category-filter").children.length, 8);
 dashboard.renderKommoChart();
 assert.match(elements.get("kommo-summary").innerHTML, /90/);
 assert.equal((elements.get("kommo-bars").innerHTML.match(/class="kommo-row category-/g) || []).length, 7);
-elements.get("kommo-month-filter").value = "2026-04";
+dashboard.setKommoMonths(["2026-01", "2026-03"]);
+assert.match(elements.get("kommo-month-summary").textContent, /2 meses selecionados/);
+assert.match(elements.get("kommo-summary").innerHTML, /151/);
+dashboard.setKommoMonths(Object.keys(data.months));
+assert.match(elements.get("kommo-month-summary").textContent, /Ano inteiro/);
+assert.equal(elements.get("kommo-all-months").checked, true);
+assert.match(elements.get("kommo-summary").innerHTML, /997/);
+elements.get("kommo-category-filter").value = "Não sabemos";
+dashboard.renderKommoChart();
+assert.match(elements.get("kommo-summary").innerHTML, /865/);
+dashboard.setKommoMonths(["2026-04"]);
 elements.get("kommo-category-filter").value = "Eventos";
 dashboard.renderKommoChart();
 assert.match(elements.get("kommo-summary").innerHTML, />0<\/strong>/);
 assert.equal((elements.get("kommo-bars").innerHTML.match(/class="kommo-row category-/g) || []).length, 1);
+dashboard.setKommoMonths([]);
+assert.match(elements.get("kommo-summary").innerHTML, /Selecione um ou mais meses/);
 assert.match(elements.get("kommo-source").textContent, /Não sabemos|sem origem suficiente/);
 
 console.log("Kommo lead arrivals: monthly totals, category filters, and public data minimization validated.");
