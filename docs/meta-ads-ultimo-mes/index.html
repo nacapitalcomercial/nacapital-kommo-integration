@@ -564,44 +564,21 @@
       color: var(--navy);
     }
     .trend-plot { overflow-x: auto; margin-top: 18px; }
-    .trend-bars {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(64px, 1fr));
-      gap: 7px;
-      min-width: 800px;
-      border-bottom: 1px solid var(--line);
-      padding: 10px 4px 0;
-    }
-    .trend-month {
-      display: grid;
-      grid-template-rows: 24px 166px 32px;
-      gap: 7px;
-      justify-items: center;
-      border: 0;
-      border-radius: 12px 12px 0 0;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font: inherit;
-      padding: 6px 3px 0;
-    }
-    .trend-month.is-selected { background: var(--trend-tint); color: var(--navy); }
-    .trend-value { align-self: end; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .trend-track { display: flex; align-items: end; width: 100%; height: 100%; }
-    .trend-fill {
-      display: block;
-      width: 100%;
-      min-height: 2px;
-      border-radius: 7px 7px 0 0;
-      background: var(--trend-color);
-      opacity: 0.72;
-    }
-    .trend-month.is-selected .trend-fill { opacity: 1; }
-    .trend-month.is-missing .trend-fill { display: none; }
-    .trend-label { font-size: 12px; font-weight: 700; }
+    .trend-line { display: block; width: 100%; min-width: 780px; height: auto; }
+    .trend-gridline { stroke: var(--line); stroke-width: 1; }
+    .trend-guide { stroke: var(--trend-color); stroke-width: 1; stroke-dasharray: 4 5; opacity: .5; }
+    .trend-line-path { fill: none; stroke: var(--trend-color); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .trend-dot { fill: var(--card); stroke: var(--trend-color); stroke-width: 3; }
+    .trend-point.is-selected .trend-dot { fill: var(--trend-color); }
+    .trend-point { cursor: pointer; }
+    .trend-point text, .trend-tick { fill: var(--muted); font-family: inherit; font-size: 12px; }
+    .trend-point.is-selected text { fill: var(--navy); font-weight: 700; }
+    .trend-point:focus-visible { outline: none; }
+    .trend-point:focus-visible .trend-dot { stroke: var(--navy); stroke-width: 5; }
+    .trend-hit { fill: transparent; }
     .trend-current { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
     .trend-current strong { color: var(--navy); font-size: 18px; }
-    .trend-month:focus-visible, .trend-controls button:focus-visible {
+    .trend-controls button:focus-visible {
       outline: 3px solid var(--trend-color);
       outline-offset: 2px;
     }
@@ -1206,6 +1183,27 @@ function renderTrendChart(kind, selectedPeriod) {
   const months = MONTH_NAMES.map((name) => `${name} 2026`);
   const values = months.map((period) => kind === "meta" ? monthlyMetaMetrics(period) : monthlyGoogleMetrics(period));
   const maximum = Math.max(0, ...values.map((item) => item[currentMetric] ?? 0));
+  const chartLeft = 78;
+  const chartRight = 950;
+  const chartTop = 30;
+  const chartBottom = 180;
+  const points = values.map((item, index) => {
+    const value = item[currentMetric];
+    return {
+      x: chartLeft + index * (chartRight - chartLeft) / 11,
+      y: value === null || maximum === 0 ? chartBottom : chartBottom - value / maximum * (chartBottom - chartTop),
+      value,
+    };
+  });
+  const paths = [];
+  let segment = [];
+  for (const point of points) {
+    if (point.value === null) {
+      if (segment.length) paths.push(segment);
+      segment = [];
+    } else segment.push(point);
+  }
+  if (segment.length) paths.push(segment);
   const controls = byId(`${kind}-trend-controls`);
   controls.innerHTML = metrics.map(({ key, label }) => `<button type="button" data-metric="${key}" aria-pressed="${key === currentMetric}">${label}</button>`).join("");
   controls.onclick = (event) => {
@@ -1215,18 +1213,41 @@ function renderTrendChart(kind, selectedPeriod) {
     renderTrendChart(kind, byId("period-filter").value);
   };
   const plot = byId(`${kind}-trend-plot`);
-  plot.innerHTML = `<div class="trend-bars" role="group" aria-label="${metricLabel} por mês em 2026">${months.map((period, index) => {
+  plot.innerHTML = `<svg class="trend-line" viewBox="0 0 960 236" role="group" aria-label="Gráfico de linha: ${metricLabel} por mês em 2026">
+    <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="${chartTop}" y2="${chartTop}" />
+    <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="105" y2="105" />
+    <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="${chartBottom}" y2="${chartBottom}" />
+    <text class="trend-tick" x="68" y="34" text-anchor="end">${maximum ? trendCompact(maximum, currentMetric) : ""}</text>
+    <text class="trend-tick" x="68" y="184" text-anchor="end">0</text>
+    ${points.map((point, index) => months[index] === selectedPeriod ? `<line class="trend-guide" x1="${point.x}" x2="${point.x}" y1="${chartTop}" y2="${chartBottom}" />` : "").join("")}
+    ${paths.map((line) => `<path class="trend-line-path" d="${line.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ")}" />`).join("")}
+    ${months.map((period, index) => {
     const item = values[index];
-    const value = item[currentMetric];
+    const { x, y, value } = points[index];
     const approximate = kind === "meta" && currentMetric === "reach" && item.approximate;
-    const height = value === null || maximum === 0 ? 0 : Math.max(2, value / maximum * 100);
     const partial = period === "Dezembro 2026" || (kind === "meta" && currentMetric === "reach" && period === "Julho 2026");
-    return `<button type="button" class="trend-month${period === selectedPeriod ? " is-selected" : ""}${value === null ? " is-missing" : ""}" data-period="${period}" aria-label="${period}: ${metricLabel}, ${trendExact(value, currentMetric, approximate)}${partial ? ", período parcial" : ""}" title="${period}: ${trendExact(value, currentMetric, approximate)}${partial ? " (parcial)" : ""}"><span class="trend-value">${trendCompact(value, currentMetric, approximate)}</span><span class="trend-track"><span class="trend-fill" style="height:${height}%"></span></span><span class="trend-label">${MONTH_NAMES[index].slice(0, 3)}${partial ? "*" : ""}</span></button>`;
-  }).join("")}</div>`;
+    const selected = period === selectedPeriod;
+    return `<g class="trend-point${selected ? " is-selected" : ""}" data-period="${period}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="${period}: ${metricLabel}, ${trendExact(value, currentMetric, approximate)}${partial ? ", período parcial" : ""}">
+      <title>${period}: ${trendExact(value, currentMetric, approximate)}${partial ? " (parcial)" : ""}</title>
+      <circle class="trend-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" />
+      ${value === null ? `<text x="${x.toFixed(1)}" y="178" text-anchor="middle">—</text>` : `<circle class="trend-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${selected ? 7 : 5}" />`}
+      ${selected && value !== null ? `<text x="${x.toFixed(1)}" y="${y < 48 ? y + 26 : y - 13}" text-anchor="${index === 0 ? "start" : index === 11 ? "end" : "middle"}">${trendCompact(value, currentMetric, approximate)}</text>` : ""}
+      <text x="${x.toFixed(1)}" y="218" text-anchor="middle">${MONTH_NAMES[index].slice(0, 3)}${partial ? "*" : ""}</text>
+    </g>`;
+  }).join("")}</svg>`;
   plot.onclick = (event) => {
-    const button = event.target.closest("button[data-period]");
-    if (!button) return;
-    byId("period-filter").value = button.dataset.period;
+    const point = event.target.closest("[data-period]");
+    if (!point) return;
+    byId("period-filter").value = point.dataset.period;
+    refreshCampaignOptions();
+    render();
+  };
+  plot.onkeydown = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const point = event.target.closest("[data-period]");
+    if (!point) return;
+    event.preventDefault();
+    byId("period-filter").value = point.dataset.period;
     refreshCampaignOptions();
     render();
   };

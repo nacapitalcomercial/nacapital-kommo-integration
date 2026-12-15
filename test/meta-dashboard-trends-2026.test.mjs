@@ -27,6 +27,9 @@ assert.equal(dashboard.monthlyGoogleMetrics("Dezembro 2026").clicks, 196);
 for (const kind of ["meta", "google"]) {
   dashboard.renderTrendChart(kind, "Dezembro 2026");
   const plot = elements.get(`${kind}-trend-plot`).innerHTML;
+  assert.match(plot, /<svg class="trend-line"/);
+  assert.match(plot, /<path class="trend-line-path"/);
+  assert.doesNotMatch(plot, /trend-bars|trend-fill/);
   assert.equal((plot.match(/data-period="/g) || []).length, 12);
   assert.match(plot, /data-period="Janeiro 2026"/);
   assert.match(plot, /data-period="Dezembro 2026"/);
