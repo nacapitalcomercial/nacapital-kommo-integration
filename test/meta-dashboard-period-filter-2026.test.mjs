@@ -15,9 +15,10 @@ const elements = new Map();
 const document = {
   getElementById(id) {
     if (!elements.has(id)) elements.set(id, {
-      value: "", children: [],
+      value: "", children: [], innerHTML: "", textContent: "",
       replaceChildren(...children) { this.children = children; this.value = children[0]?.value || ""; },
       addEventListener() {},
+      querySelectorAll() { return []; },
     });
     return elements.get(id);
   },

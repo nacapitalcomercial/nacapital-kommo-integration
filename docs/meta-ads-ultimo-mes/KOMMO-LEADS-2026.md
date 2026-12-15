@@ -1,18 +1,15 @@
 # Chegadas de leads do Kommo em 2026
 
-O quadro usa `kommo-leads-2026.js`, gerado por `scripts/export-kommo-lead-arrivals-2026.mjs`. O arquivo publico contem somente contagens mensais agregadas, sem nomes, telefones, mensagens ou IDs de leads.
+Arquivo historico: em 15/12/2026, o quadro do painel de midia passou a mostrar resultados atribuidos por Meta Ads e Google Ads, conforme solicitacao do usuario. `kommo-leads-2026.js` nao e mais carregado pela pagina. O agregado foi preservado para rastreabilidade, sem nomes, telefones, mensagens ou IDs de leads. As conversas atribuidas do Meta e as conversoes atribuidas do Google nao sao contatos unicos e nao devem ser somadas.
 
-## Criterio
+## Criterio da extracao arquivada
 
 - Um registro por ID de lead atualmente disponivel na API Kommo v4, com `created_at` em 2026, agrupado no fuso `America/Sao_Paulo`.
 - Origem declarada no lead; se ausente, campo `Como nos conheceu` do contato principal como fallback.
 - Rastro tecnico de anuncio ou UTM paga Meta classifica como `Meta`; GCLID ou UTM paga Google classifica como `Google`. Evidencia tecnica conflitante fica em `Nao sabemos`.
 - `Instagram`, `Google`, `Indicacao`, `Eventos` e `Base / Retorno` sem rastro pago dependem de origem declarada ou etiqueta explicita. Interesse no produto Eventos nao e origem Evento.
 - WhatsApp sozinho nao revela a origem. Falta de origem fica em `Nao sabemos`, nao em organico.
-- Campos do Kommo podem ser editados apos a criacao do lead; o quadro e um retrato da classificacao disponivel na data da extracao. Dezembro de 2026 e parcial.
-- O filtro `Ano inteiro` soma os 12 meses; qualquer conjunto de meses pode ser marcado, inclusive meses nao consecutivos. Cada lead pertence a um unico mes de criacao, portanto a soma nao duplica IDs.
-- A tabela de auditoria no painel expoe as 12 linhas mensais e as sete categorias, com os meses selecionados destacados e totais anuais no rodape. A soma das linhas e colunas deve coincidir com o total de leads. Ela nao e uma conciliacao por ID com o painel comercial antigo, que foi importado de planilhas e usa outra fonte e outras categorias (incluindo `Ligacao`).
-- A linha Meta mostra como comparacao separada as conversas iniciadas atribuidas pelo Ads Manager nos meses selecionados em que ha dado documentado. Exemplo: novembro tem 30 leads unicos com origem Meta no Kommo e 41 conversas atribuidas no Ads Manager. Conversas nao sao contatos unicos e nao entram na soma das barras. A planilha `NaCapital Leads Base Semanal` foi modificada em julho de 2026 e nao contem novembro nem IDs para conciliacao.
+- Campos do Kommo podem ser editados apos a criacao do lead; o arquivo e um retrato da classificacao disponivel na data da extracao. Dezembro de 2026 era parcial.
 
 ## Atualizar
 
