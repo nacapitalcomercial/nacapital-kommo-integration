@@ -527,6 +527,84 @@
       font-size: 13px;
     }
     .source-note a { color: var(--blue); font-weight: 700; }
+    .trend-panel {
+      margin: 0 0 20px;
+      padding: 26px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+    .trend-meta { --trend-color: var(--orange); --trend-tint: rgba(244, 122, 50, 0.1); }
+    .trend-google { --trend-color: var(--blue); --trend-tint: rgba(47, 127, 182, 0.1); }
+    .trend-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .trend-head h2 { margin-top: 8px; }
+    .trend-head p { color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+    .trend-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .trend-controls button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--navy);
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 13px;
+    }
+    .trend-controls button[aria-pressed="true"] {
+      border-color: var(--trend-color);
+      background: var(--trend-tint);
+      color: var(--navy);
+    }
+    .trend-plot { overflow-x: auto; margin-top: 18px; }
+    .trend-bars {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(64px, 1fr));
+      gap: 7px;
+      min-width: 800px;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 4px 0;
+    }
+    .trend-month {
+      display: grid;
+      grid-template-rows: 24px 166px 32px;
+      gap: 7px;
+      justify-items: center;
+      border: 0;
+      border-radius: 12px 12px 0 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      padding: 6px 3px 0;
+    }
+    .trend-month.is-selected { background: var(--trend-tint); color: var(--navy); }
+    .trend-value { align-self: end; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .trend-track { display: flex; align-items: end; width: 100%; height: 100%; }
+    .trend-fill {
+      display: block;
+      width: 100%;
+      min-height: 2px;
+      border-radius: 7px 7px 0 0;
+      background: var(--trend-color);
+      opacity: 0.72;
+    }
+    .trend-month.is-selected .trend-fill { opacity: 1; }
+    .trend-month.is-missing .trend-fill { display: none; }
+    .trend-label { font-size: 12px; font-weight: 700; }
+    .trend-current { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+    .trend-current strong { color: var(--navy); font-size: 18px; }
+    .trend-month:focus-visible, .trend-controls button:focus-visible {
+      outline: 3px solid var(--trend-color);
+      outline-offset: 2px;
+    }
     .empty {
       color: var(--muted);
       background: var(--soft);
@@ -555,6 +633,7 @@
       .management-grid, .management-meta { grid-template-columns: 1fr; }
       .management-period { white-space: normal; }
       .google-panel { padding: 22px; border-radius: 22px; }
+      .trend-panel { padding: 22px; border-radius: 22px; }
       .google-grid { grid-template-columns: 1fr; }
       .google-period { white-space: normal; }
       .metric-grid { grid-template-columns: 1fr; }
@@ -604,6 +683,16 @@
     <div class="management-grid" id="management-cards"></div>
   </section>
 
+  <section class="trend-panel trend-meta" aria-label="Evolução mensal Meta e Instagram">
+    <div class="trend-head">
+      <div><div class="eyebrow">Meta e Instagram</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas; selecione um indicador ou mês.</p></div>
+      <div class="trend-controls" id="meta-trend-controls" aria-label="Indicador do gráfico Meta"></div>
+    </div>
+    <div class="trend-plot" id="meta-trend-plot"></div>
+    <p class="trend-current" id="meta-trend-current"></p>
+    <p class="source-note">Dezembro e o perfil de julho têm recortes parciais. Alcance do perfil não isola orgânico; alcance das campanhas não é deduplicado.</p>
+  </section>
+
 
   <section class="google-panel" aria-label="Indicadores Google Ads">
     <div class="google-head">
@@ -620,6 +709,16 @@
     <div id="google-ads-campaigns"></div>
     <p class="source-note" id="google-ads-source"></p>
     <div id="google-ads-history"></div>
+  </section>
+
+  <section class="trend-panel trend-google" aria-label="Evolução mensal Google Ads">
+    <div class="trend-head">
+      <div><div class="eyebrow">Google Ads</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas; selecione um indicador ou mês.</p></div>
+      <div class="trend-controls" id="google-trend-controls" aria-label="Indicador do gráfico Google"></div>
+    </div>
+    <div class="trend-plot" id="google-trend-plot"></div>
+    <p class="trend-current" id="google-trend-current"></p>
+    <p class="source-note">Dezembro é parcial. Conversões são atribuídas pelo Google Ads, não equivalem a conversas recebidas.</p>
   </section>
 
   <section class="grid">
@@ -1050,6 +1149,94 @@ const MONTH_NAMES = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
 ];
 
+const TREND_METRICS = {
+  meta: [
+    { key: "reach", label: "Alcance do perfil" },
+    { key: "spend", label: "Gasto" },
+    { key: "impressions", label: "Impressões" },
+    { key: "conversations", label: "Conversas atribuídas" },
+  ],
+  google: [
+    { key: "clicks", label: "Cliques" },
+    { key: "impressions", label: "Impressões" },
+    { key: "conversions", label: "Conversões" },
+    { key: "spend", label: "Gasto" },
+  ],
+};
+const trendSelection = { meta: "reach", google: "clicks" };
+
+function monthlyMetaMetrics(period) {
+  const profile = REPORT_DATA.organicRows.find((row) => row.period === period && row.metric === "Alcance" && row.scope !== "ytd");
+  const billing = REPORT_DATA.billingRows.find((row) => row.period === period);
+  const verifiedZero = ["Abril 2026", "Maio 2026", "Junho 2026"].includes(period);
+  const paid = REPORT_DATA.paidRows.filter((row) => row.period === period && row.channel === "Pago" && !verifiedZero);
+  return {
+    reach: profile ? Number(profile.value) : null,
+    spend: billing ? Number(billing.spend_brl) : null,
+    impressions: paid.length ? sum(paid, "impressions") : verifiedZero ? 0 : null,
+    conversations: paid.length ? conversationCount(paid) : verifiedZero ? 0 : null,
+    approximate: Boolean(profile && (profile.approximate || period === "Julho 2026")),
+  };
+}
+
+function monthlyGoogleMetrics(period) {
+  const row = REPORT_DATA.googleAdsHistory.find((item) => item.period === period);
+  return row ? {
+    clicks: Number(row.clicks), impressions: Number(row.impressions),
+    conversions: Number(row.conversions), spend: Number(row.spend_brl),
+  } : { clicks: null, impressions: null, conversions: null, spend: null };
+}
+
+function trendExact(value, metric, approximate = false) {
+  if (value === null || !Number.isFinite(value)) return "Sem dado verificado";
+  const type = metric === "spend" ? "currency" : metric === "conversions" ? "decimal" : "number";
+  return `${approximate ? "≈ " : ""}${formatMetric(value, type)}`;
+}
+
+function trendCompact(value, metric, approximate = false) {
+  if (value === null || !Number.isFinite(value)) return "—";
+  const compact = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+  return `${approximate ? "≈ " : ""}${metric === "spend" ? "R$ " : ""}${compact}`;
+}
+
+function renderTrendChart(kind, selectedPeriod) {
+  const metrics = TREND_METRICS[kind];
+  const currentMetric = trendSelection[kind];
+  const metricLabel = metrics.find((item) => item.key === currentMetric).label;
+  const months = MONTH_NAMES.map((name) => `${name} 2026`);
+  const values = months.map((period) => kind === "meta" ? monthlyMetaMetrics(period) : monthlyGoogleMetrics(period));
+  const maximum = Math.max(0, ...values.map((item) => item[currentMetric] ?? 0));
+  const controls = byId(`${kind}-trend-controls`);
+  controls.innerHTML = metrics.map(({ key, label }) => `<button type="button" data-metric="${key}" aria-pressed="${key === currentMetric}">${label}</button>`).join("");
+  controls.onclick = (event) => {
+    const button = event.target.closest("button[data-metric]");
+    if (!button) return;
+    trendSelection[kind] = button.dataset.metric;
+    renderTrendChart(kind, byId("period-filter").value);
+  };
+  const plot = byId(`${kind}-trend-plot`);
+  plot.innerHTML = `<div class="trend-bars" role="group" aria-label="${metricLabel} por mês em 2026">${months.map((period, index) => {
+    const item = values[index];
+    const value = item[currentMetric];
+    const approximate = kind === "meta" && currentMetric === "reach" && item.approximate;
+    const height = value === null || maximum === 0 ? 0 : Math.max(2, value / maximum * 100);
+    const partial = period === "Dezembro 2026" || (kind === "meta" && currentMetric === "reach" && period === "Julho 2026");
+    return `<button type="button" class="trend-month${period === selectedPeriod ? " is-selected" : ""}${value === null ? " is-missing" : ""}" data-period="${period}" aria-label="${period}: ${metricLabel}, ${trendExact(value, currentMetric, approximate)}${partial ? ", período parcial" : ""}" title="${period}: ${trendExact(value, currentMetric, approximate)}${partial ? " (parcial)" : ""}"><span class="trend-value">${trendCompact(value, currentMetric, approximate)}</span><span class="trend-track"><span class="trend-fill" style="height:${height}%"></span></span><span class="trend-label">${MONTH_NAMES[index].slice(0, 3)}${partial ? "*" : ""}</span></button>`;
+  }).join("")}</div>`;
+  plot.onclick = (event) => {
+    const button = event.target.closest("button[data-period]");
+    if (!button) return;
+    byId("period-filter").value = button.dataset.period;
+    refreshCampaignOptions();
+    render();
+  };
+  const index = months.indexOf(selectedPeriod);
+  const value = index < 0 ? null : values[index][currentMetric];
+  const approximate = index >= 0 && kind === "meta" && currentMetric === "reach" && values[index].approximate;
+  const partial = selectedPeriod === "Dezembro 2026" || (kind === "meta" && currentMetric === "reach" && selectedPeriod === "Julho 2026");
+  byId(`${kind}-trend-current`).innerHTML = `${metricLabel} · ${selectedPeriod}: <strong>${trendExact(value, currentMetric, approximate)}</strong>${partial ? " · recorte parcial" : ""}`;
+}
+
 function parseMonthPeriod(label) {
   const match = String(label || "").match(/^(Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro)\s+(\d{4})$/);
   return match ? { month: MONTH_NAMES.indexOf(match[1]), year: Number(match[2]) } : null;
@@ -1384,6 +1571,8 @@ function render() {
   byId("active-filter-label").textContent = filterLabel;
   renderManagement(data);
   renderGoogleAds(data);
+  renderTrendChart("meta", data.period);
+  renderTrendChart("google", data.period);
   renderChannelComparison(data);
   renderOrganic(data);
   renderPaidCampaigns(data);
