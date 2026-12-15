@@ -25,10 +25,20 @@ const dashboard = vm.runInNewContext(`${code}\n({ report: REPORT_DATA, googleCam
 const sum = (rows, key) => rows.reduce((total, row) => total + Number(row[key] || 0), 0);
 const filtered = dashboard.filteredData();
 assert.equal(filtered.paid.length, 2);
-assert.equal(filtered.organic.length, 1);
-assert.equal(filtered.organic[0].metric, "Alcance");
-assert.equal(filtered.organic[0].value, 15400);
-assert.ok(filtered.organic[0].approximate);
+assert.equal(filtered.organic.length, 6);
+const profile = Object.fromEntries(filtered.organic.map((row) => [row.metric, row.value]));
+assert.deepEqual({ ...profile }, {
+  Visualizacoes: 88369,
+  Alcance: 15400,
+  "Interacoes com o conteudo": 1800,
+  "Cliques no link": 78,
+  "Visitas ao perfil": 1200,
+  Seguidores: 100,
+});
+assert.ok(filtered.organic.find((row) => row.metric === "Alcance").approximate);
+assert.ok(filtered.organic.find((row) => row.metric === "Interacoes com o conteudo").approximate);
+assert.ok(filtered.organic.find((row) => row.metric === "Visitas ao perfil").approximate);
+assert.equal(filtered.organic.find((row) => row.metric === "Cliques no link").variation, "+66%");
 assert.equal(filtered.billing[0].spend_brl, 556.12);
 assert.equal(sum(filtered.paid, "spend_brl").toFixed(2), "556.12");
 assert.equal(sum(filtered.paid, "impressions"), 15344);
@@ -46,8 +56,9 @@ assert.match(elements.get("management-cards").children[0].innerHTML, /Comparaç�
 assert.match(elements.get("management-cards").children[1].innerHTML, /≈ 15\.400/);
 assert.match(elements.get("management-cards").children[2].innerHTML, /556,12/);
 assert.match(elements.get("management-cards").children[3].innerHTML, /<strong>37<\/strong>/);
-assert.equal(elements.get("organic-bars").children.length, 1);
-assert.match(elements.get("organic-bars").innerHTML, /não estão documentados/);
+assert.equal(elements.get("organic-bars").children.length, 6);
+assert.match(elements.get("organic-bars").children[0].innerHTML, /88\.369/);
+assert.match(elements.get("organic-bars").children[0].innerHTML, /\+116,4%/);
 assert.match(elements.get("google-ads-cards").children[0].innerHTML, /262/);
 assert.match(elements.get("google-ads-cards").children[2].innerHTML, /28,00/);
 assert.match(elements.get("google-ads-campaigns").innerHTML, /Escritório Virtual Estados/);
@@ -59,4 +70,4 @@ elements.get("campaign-filter").value = "Campanha pesquisa ES";
 dashboard.render();
 assert.match(elements.get("google-ads-cards").children[0].innerHTML, /171/);
 assert.match(elements.get("google-ads-cards").children[3].innerHTML, /320,05/);
-console.log("February paid data, partial profile source, and filters validated.");
+console.log("February Meta Insights, paid data, and filters validated.");
