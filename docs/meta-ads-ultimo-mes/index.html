@@ -1781,18 +1781,24 @@ function renderKommoChart() {
     "Não sabemos": "Sem evidência suficiente para atribuir",
     Eventos: "Origem Evento declarada no Kommo",
   };
+  const metaMonths = months.map((month) => monthlyMetaMetrics(`${MONTH_NAMES[Number(month.slice(5)) - 1]} 2026`).conversations);
+  const documentedMetaMonths = metaMonths.filter((value) => value !== null);
   byId("kommo-bars").innerHTML = months.length ? categories.map((item) => {
     const count = counts[item];
     const index = report.categories.indexOf(item);
-    return `<div class="kommo-row category-${index}"><div class="kommo-row-label">${item}<small>${descriptions[item]}</small></div><div class="kommo-track" role="img" aria-label="${item}: ${formatMetric(count)} de ${formatMetric(monthTotal)} leads no recorte"><span class="kommo-fill" style="width:${count / maximum * 100}%"></span></div><div class="kommo-count">${formatMetric(count)}</div></div>`;
+    const metaComparison = item === "Meta" && documentedMetaMonths.length
+      ? `<small>Ads Manager: ${formatMetric(documentedMetaMonths.reduce((sum, value) => sum + value, 0))} conversas atribuídas${documentedMetaMonths.length < months.length ? ` em ${documentedMetaMonths.length} de ${months.length} meses` : ""}; não são leads únicos.</small>`
+      : "";
+    return `<div class="kommo-row category-${index}"><div class="kommo-row-label">${item}<small>${descriptions[item]}</small>${metaComparison}</div><div class="kommo-track" role="img" aria-label="${item}: ${formatMetric(count)} de ${formatMetric(monthTotal)} leads no recorte"><span class="kommo-fill" style="width:${count / maximum * 100}%"></span></div><div class="kommo-count">${formatMetric(count)}</div></div>`;
   }).join("") : "";
   const auditHeaders = report.categories.map((item) => `<th scope="col">${item}</th>`).join("");
   const auditRows = Object.entries(report.months).sort(([a], [b]) => a.localeCompare(b)).map(([key, row]) => {
     const label = `${MONTH_NAMES[Number(key.slice(5)) - 1]} 2026`;
     const total = report.categories.reduce((sum, item) => sum + row[item], 0);
-    return `<tr class="${kommoSelectedMonths.has(key) ? "is-selected" : ""}"><th scope="row">${label}</th>${report.categories.map((item) => `<td>${formatMetric(row[item])}</td>`).join("")}<td><strong>${formatMetric(total)}</strong></td></tr>`;
+    const attributed = monthlyMetaMetrics(label).conversations;
+    return `<tr class="${kommoSelectedMonths.has(key) ? "is-selected" : ""}"><th scope="row">${label}</th>${report.categories.map((item) => `<td>${formatMetric(row[item])}</td>`).join("")}<td><strong>${formatMetric(total)}</strong></td><td>${attributed === null ? "—" : formatMetric(attributed)}</td></tr>`;
   }).join("");
-  byId("kommo-audit-table").innerHTML = `<table><thead><tr><th scope="col">Mês</th>${auditHeaders}<th scope="col">Total</th></tr></thead><tbody>${auditRows}</tbody><tfoot><tr><th scope="row">Ano inteiro</th>${report.categories.map((item) => `<td>${formatMetric(report.totals[item])}</td>`).join("")}<td>${formatMetric(report.total)}</td></tr></tfoot></table>`;
+  byId("kommo-audit-table").innerHTML = `<table><thead><tr><th scope="col">Mês</th>${auditHeaders}<th scope="col">Total leads</th><th scope="col">Meta Ads · conversas*</th></tr></thead><tbody>${auditRows}</tbody><tfoot><tr><th scope="row">Ano inteiro</th>${report.categories.map((item) => `<td>${formatMetric(report.totals[item])}</td>`).join("")}<td>${formatMetric(report.total)}</td><td>métrica separada</td></tr></tfoot></table><p>* Conversas atribuídas pelo Ads Manager, não contatos únicos. Traço indica mês sem dado documentado; esta coluna não integra o total de leads.</p>`;
   const extractedAt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(report.asOf));
   byId("kommo-source").textContent = `Fonte: ${report.source}. Extraído em ${extractedAt}. Um lead por ID, conforme mês de criação; dezembro é parcial. ${formatMetric(report.totals["Não sabemos"])} de ${formatMetric(report.total)} leads do ano estão sem origem suficiente. Isso não significa tráfego orgânico. Interesse no serviço Eventos não é origem Evento.`;
 }

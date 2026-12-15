@@ -12,6 +12,7 @@ O quadro usa `kommo-leads-2026.js`, gerado por `scripts/export-kommo-lead-arriva
 - Campos do Kommo podem ser editados apos a criacao do lead; o quadro e um retrato da classificacao disponivel na data da extracao. Dezembro de 2026 e parcial.
 - O filtro `Ano inteiro` soma os 12 meses; qualquer conjunto de meses pode ser marcado, inclusive meses nao consecutivos. Cada lead pertence a um unico mes de criacao, portanto a soma nao duplica IDs.
 - A tabela de auditoria no painel expoe as 12 linhas mensais e as sete categorias, com os meses selecionados destacados e totais anuais no rodape. A soma das linhas e colunas deve coincidir com o total de leads. Ela nao e uma conciliacao por ID com o painel comercial antigo, que foi importado de planilhas e usa outra fonte e outras categorias (incluindo `Ligacao`).
+- A linha Meta mostra como comparacao separada as conversas iniciadas atribuidas pelo Ads Manager nos meses selecionados em que ha dado documentado. Exemplo: novembro tem 30 leads unicos com origem Meta no Kommo e 41 conversas atribuidas no Ads Manager. Conversas nao sao contatos unicos e nao entram na soma das barras. A planilha `NaCapital Leads Base Semanal` foi modificada em julho de 2026 e nao contem novembro nem IDs para conciliacao.
 
 ## Atualizar
 
