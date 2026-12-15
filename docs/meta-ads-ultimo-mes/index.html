@@ -719,6 +719,10 @@ for (const row of REPORT_DATA.paidRows.filter((item) => item.period === "Julho 2
 REPORT_DATA.paidRows.push({ channel: "Pago", period: "Julho 2026", campaign: '[30/07/2026] Promovendo "https://api.whatsapp.com/send"', status: "Concluido", objective: "Conversas", result_type: "Conversas por mensagem iniciadas", results: 2, conversations_started: 2, cost_per_result_brl: 21.685, spend_brl: 43.37, impressions: 1087, reach: 945, link_clicks: 3, source: JULY_META_SOURCE });
 Object.assign(REPORT_DATA.billingRows.find((row) => row.period === "Julho 2026"), { spend_brl: 988.33, source: JULY_META_SOURCE, note: "Soma das 24 linhas de julho do export mensal; não somar novamente o Ad Center." });
 REPORT_DATA.googleAdsHistory.unshift({ period: "Julho 2026", clicks: 230, impressions: 4012, conversions: 16, spend_brl: 784.95, source: "Google Ads - Relatório de campanha, 01 a 31/07/2026; soma das campanhas, sem subtotais do CSV" });
+const JUNE_META_SOURCE = "Meta Ads Manager - exportação mensal de campanhas, 01 a 30/06/2026, obtida em 14/12; 24 linhas sem entrega";
+Object.assign(REPORT_DATA.billingRows.find((row) => row.period === "Junho 2026"), { spend_brl: 0, source: JUNE_META_SOURCE, note: "Gasto, impressões, alcance, cliques e conversas por mensagem iniciadas zerados nas 24 linhas do export mensal." });
+REPORT_DATA.metaAdsReport.monthlyPeriods.unshift("Junho 2026");
+REPORT_DATA.googleAdsHistory.unshift({ period: "Junho 2026", clicks: 97, impressions: 1987, conversions: 0, spend_brl: 240.95, source: "Google Ads - Relatório de campanha, 01 a 30/06/2026; soma das campanhas, sem subtotais do CSV" });
 const JULY_PROFILE_SOURCE = "Report Instagram NaCapital - Julho.pdf, 01 a 23/07/2026; fonte secundária, não export mensal original do Insights";
 REPORT_DATA.organicRows.push(
   { channel: "Organico", period: "Julho 2026", campaign: "Perfil Instagram", metric: "Visualizacoes", value: 322181, variation: "+279,6%", source: JULY_PROFILE_SOURCE },
@@ -745,6 +749,11 @@ const GOOGLE_JULY_CAMPAIGNS = [
   { campaign: "MVP | Search | Coworking Vitória", clicks: 43, impressions: 1158, conversions: 0, spend_brl: 83.47 },
   { campaign: "Escritório Virtual Estados", clicks: 21, impressions: 338, conversions: 1, spend_brl: 261.46 },
   { campaign: "Campanha pesquisa ES", clicks: 33, impressions: 609, conversions: 3, spend_brl: 110.21 },
+];
+const GOOGLE_JUNE_CAMPAIGNS = [
+  { campaign: "MVP | Search | Coworking Vitória", clicks: 80, impressions: 1728, conversions: 0, spend_brl: 174.98 },
+  { campaign: "Escritório Virtual Estados", clicks: 3, impressions: 57, conversions: 0, spend_brl: 15.72 },
+  { campaign: "Campanha pesquisa ES", clicks: 14, impressions: 202, conversions: 0, spend_brl: 50.25 },
 ];
 const META_CLICK_UPDATES = {
   "[NC] 2026 | Abertura NC3 Enseada do Suá | WhatsApp | Teste inicial": [
@@ -845,7 +854,7 @@ function refreshCampaignOptions() {
       .filter((row) => channel === "Todos" || channel === "Organico")
       .map((row) => row.campaign),
     ...REPORT_DATA.paidRows
-      .filter((row) => (channel === "Todos" || row.channel === channel) && (period === "Todos" || row.period === period))
+      .filter((row) => (channel === "Todos" || row.channel === channel) && (period === "Todos" || row.period === period) && !(row.period === "Junho 2026" && !row.spend_brl && !row.impressions))
       .map((row) => row.campaign),
     ...(period === GOOGLE_WEEKLY_PERIOD && (channel === "Todos" || channel === "Pago")
       ? GOOGLE_WEEKLY_CAMPAIGNS.map((row) => row.campaign)
@@ -855,6 +864,9 @@ function refreshCampaignOptions() {
       : []),
     ...(period === "Julho 2026" && (channel === "Todos" || channel === "Pago")
       ? GOOGLE_JULY_CAMPAIGNS.map((row) => row.campaign)
+      : []),
+    ...(period === "Junho 2026" && (channel === "Todos" || channel === "Pago")
+      ? GOOGLE_JUNE_CAMPAIGNS.map((row) => row.campaign)
       : []),
   ]).sort();
   byId("campaign-filter").replaceChildren(option("Todos", "Todas as campanhas"), ...campaigns.map((item) => option(item)));
@@ -879,7 +891,7 @@ function filteredData() {
     const channelMatch = channel === "Todos" || row.channel === channel;
     const campaignMatch = campaign === "Todos" || row.campaign === campaign;
     const periodMatch = period === "Todos" || row.period === period;
-    return channelMatch && campaignMatch && periodMatch;
+    return channelMatch && campaignMatch && periodMatch && !(row.period === "Junho 2026" && !row.spend_brl && !row.impressions);
   });
 
   const organic = organicRowsForSelection(period).filter((row) => {
@@ -982,7 +994,7 @@ function renderManagement(data) {
   const kommoDecember = showKommoDecember(data);
   byId("management-copy").textContent = kommoDecember
     ? "WhatsApp comercial, 01 a 14/12: 59 conversas distintas. Meta com ID de anúncio: 15; Google declarado: 2; indicação: 2; interesse comercial sem origem: 19; outros ou inconclusivos: 21. Extração em 14/12 às 08h59. Não são mensagens individuais, vendas ou conversões das plataformas."
-    : "Alcance do perfil, gasto de mídia e limites da atribuição de conversas no recorte selecionado.";
+    : data.period === "Junho 2026" ? "Meta Ads Manager: 24 linhas sem entrega em junho. Google Ads teve tráfego; Instagram Insights do mês não está documentado." : "Alcance do perfil, gasto de mídia e limites da atribuição de conversas no recorte selecionado.";
   if (data.period === GOOGLE_WEEKLY_PERIOD) {
     byId("management-period-label").textContent = data.period;
     byId("management-cards").innerHTML = '<div class="empty">Não há dados Meta ou Instagram documentados para esta semana completa. Os indicadores abaixo pertencem somente ao Google Ads.</div>';
@@ -994,6 +1006,7 @@ function renderManagement(data) {
   const attributed = conversationCount(data.paid);
   const profileReach = organicValue(data.organic, "Alcance");
   const julyPartialProfile = data.period === "Julho 2026" && data.organic.some((row) => row.metric === "Alcance");
+  const juneVerifiedZero = data.period === "Junho 2026" && data.campaign === "Todos" && data.channel !== "Organico";
   const previous = data.channel === "Todos" && data.campaign === "Todos" ? getPreviousReachTarget(data.period) : { value: 0, period: null, available: false };
   const operationalSum = hasPaidReach && profileReach > 0 && !julyPartialProfile ? profileReach + paidReachSum : null;
   const operationalIndex = previous.value > 0 && operationalSum !== null ? Math.min(100, operationalSum / previous.value * 100) : 0;
@@ -1005,15 +1018,15 @@ function renderManagement(data) {
       <small>${previous.available ? operationalSum !== null ? `Referência: ${previous.period}. Soma atual perfil + campanhas: ${formatMetric(operationalSum)}. Índice operacional: ${integer.format(operationalIndex)}%.` : `Referência: ${previous.period}. Progresso indisponível para recortes não comparáveis.` : "Comparação mensal indisponível para o filtro atual."}</small>
       ${previous.available && operationalSum !== null ? `<div class="management-progress" role="img" aria-label="Índice operacional de ${integer.format(operationalIndex)} por cento"><div class="management-progress-fill" style="width:${operationalIndex}%"></div></div>` : ""}
       <div class="management-meta">
-        <div><span>Perfil Instagram</span><strong>${julyPartialProfile ? "≈ " : ""}${formatMetric(profileReach)}</strong></div>
-        <div><span>Pago (soma)</span><strong>${hasPaidReach ? formatMetric(paidReachSum) : "—"}</strong></div>
+        <div><span>Perfil Instagram</span><strong>${data.period === "Junho 2026" ? "—" : `${julyPartialProfile ? "≈ " : ""}${formatMetric(profileReach)}`}</strong></div>
+        <div><span>Pago (soma)</span><strong>${hasPaidReach ? formatMetric(paidReachSum) : juneVerifiedZero ? "0" : "—"}</strong></div>
         <div><span>Soma operacional</span><strong>${operationalSum !== null ? formatMetric(operationalSum) : "—"}</strong></div>
       </div>
       <small>${julyPartialProfile ? "Julho: perfil até 23/07 e campanhas até 31/07; não somados por terem recortes distintos. Alcance do perfil aproximado." : "Perfil e campanhas podem alcançar as mesmas pessoas; esta soma não é alcance deduplicado. Em dezembro, o perfil vai até 06/12 e as campanhas até 13/12, então o índice não compara recortes equivalentes."}</small>
     ` },
-    { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${julyPartialProfile ? "≈ " : ""}${formatMetric(profileReach)}</strong><small>${julyPartialProfile ? "Relatório secundário de 01 a 23/07; valor arredondado, não revalidado no export original." : "O relatório consultado não isola alcance orgânico."}</small>` },
+    { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${data.period === "Junho 2026" ? "—" : `${julyPartialProfile ? "≈ " : ""}${formatMetric(profileReach)}`}</strong><small>${data.period === "Junho 2026" ? "Relatório do perfil de junho indisponível nesta base." : julyPartialProfile ? "Relatório secundário de 01 a 23/07; valor arredondado, não revalidado no export original." : "O relatório consultado não isola alcance orgânico."}</small>` },
     { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${data.billing.length && data.channel !== "Organico" && (data.campaign === "Todos" || data.paid.length) ? formatMetric(paidSpend, "currency") : "—"}</strong><small>${data.billing.length && data.channel !== "Organico" && (data.campaign === "Todos" || data.paid.length) ? "Gasto das campanhas no período selecionado; consultar fonte de cada recorte." : "Gasto não disponível para este filtro. Saldo disponível e pagamentos não equivalem ao consumo."}</small>` },
-    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length ? formatMetric(attributed) : "—"}</strong><small>${data.period === "Dezembro 2026" && data.paid.length ? "Ads Manager, 01 a 13/12: 17 conversas por mensagem iniciadas, incluindo 1 atribuída a campanha sem gasto no período. Não equivale às 59 conversas distintas registradas no Kommo até 14/12." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
+    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length || juneVerifiedZero ? formatMetric(attributed) : "—"}</strong><small>${juneVerifiedZero ? "Zero conversas por mensagem iniciadas nas 24 linhas do export Meta de junho; não equivale ao total recebido no WhatsApp." : data.period === "Dezembro 2026" && data.paid.length ? "Ads Manager, 01 a 13/12: 17 conversas por mensagem iniciadas, incluindo 1 atribuída a campanha sem gasto no período. Não equivale às 59 conversas distintas registradas no Kommo até 14/12." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
   ];
   byId("management-cards").replaceChildren(...cards.map((card) => {
     const div = document.createElement("article");
@@ -1028,10 +1041,11 @@ function renderGoogleAds(data) {
   const isWeekly = data.period === GOOGLE_WEEKLY_PERIOD;
   const isDecember = data.period === "Dezembro 2026";
   const isJuly = data.period === "Julho 2026";
+  const isJune = data.period === "Junho 2026";
   const history = REPORT_DATA.googleAdsHistory || [];
-  const campaignRows = isWeekly ? GOOGLE_WEEKLY_CAMPAIGNS : isDecember ? GOOGLE_DECEMBER_CAMPAIGNS : isJuly ? GOOGLE_JULY_CAMPAIGNS : [];
+  const campaignRows = isWeekly ? GOOGLE_WEEKLY_CAMPAIGNS : isDecember ? GOOGLE_DECEMBER_CAMPAIGNS : isJuly ? GOOGLE_JULY_CAMPAIGNS : isJune ? GOOGLE_JUNE_CAMPAIGNS : [];
   const rows = canUseGoogle
-    ? isWeekly || ((isDecember || isJuly) && data.campaign !== "Todos")
+    ? isWeekly || ((isDecember || isJuly || isJune) && data.campaign !== "Todos")
       ? campaignRows.filter((row) => data.campaign === "Todos" || row.campaign === data.campaign)
       : data.campaign === "Todos"
         ? history.filter((row) => data.period === "Todos" || row.period === data.period)
@@ -1047,7 +1061,7 @@ function renderGoogleAds(data) {
   const periodLabel = isWeekly
     ? `semana de ${GOOGLE_WEEKLY_PERIOD}`
     : data.period === "Todos"
-    ? (rows.length ? "Julho a dezembro de 2026 (dezembro parcial)" : "Todos os períodos")
+    ? (rows.length ? "Junho a dezembro de 2026 (dezembro parcial)" : "Todos os períodos")
     : data.period;
   byId("google-ads-period").textContent = hasGoogle
     ? `Período: ${periodLabel}`
@@ -1055,7 +1069,7 @@ function renderGoogleAds(data) {
   byId("google-ads-source").textContent = hasGoogle
     ? isWeekly
       ? "Fonte: tabela de campanhas do Google Ads, conta NaCapital 467-615-5643, semana de 30/11 a 06/12/2026, consultada em 07/12. Conversões são atribuições da plataforma, não mensagens recebidas nem leads qualificados. Sem conciliação com o Kommo, não há custo por conversa confiável. A semana não é somada aos meses sobrepostos."
-      : `Fonte: Google Ads, conta 467-615-5643. Julho: Relatório de campanha de 01 a 31/07/2026; dezembro: Relatório de campanha de 01 a 14/12/2026. ${data.period === "Todos" ? "O total soma julho a novembro e dezembro parcial; a semana sobreposta não é adicionada." : "O recorte corresponde exclusivamente ao período selecionado."}`
+      : `Fonte: Google Ads, conta 467-615-5643. Junho e julho: Relatório de campanha mensal; dezembro: Relatório de campanha de 01 a 14/12/2026. ${data.period === "Todos" ? "O total soma junho a novembro e dezembro parcial; a semana sobreposta não é adicionada." : "O recorte corresponde exclusivamente ao período selecionado."}`
     : data.campaign !== "Todos"
       ? "O filtro de campanha do Meta não possui correspondência de campanha Google Ads nesta base."
       : !canUseGoogle
@@ -1076,9 +1090,9 @@ function renderGoogleAds(data) {
     div.innerHTML = `<span>${label}</span><strong>${value}</strong><small>${note}</small>`;
     return div;
   }));
-  const googleCampaignRows = (isDecember || isJuly) && data.campaign === "Todos" && canUseGoogle ? campaignRows : rows;
-  byId("google-ads-campaigns").innerHTML = (isWeekly || isDecember || isJuly) && googleCampaignRows.length
-    ? `<table aria-label="Campanhas Google Ads no período selecionado"><thead><tr><th>Campanha</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead><tbody>${googleCampaignRows.map((row) => `<tr><td>${row.campaign}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${decimal.format(row.clicks / row.impressions * 100)}%</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${formatMetric(row.spend_brl / row.clicks, "currency")}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${row.conversions ? formatMetric(row.spend_brl / row.conversions, "currency") : "—"}</td></tr>`).join("")}${googleCampaignRows.length > 1 ? `<tr><th scope="row">Total</th><td>${formatMetric(totals.clicks)}</td><td>${formatMetric(totals.impressions)}</td><td>${decimal.format(totals.clicks / totals.impressions * 100)}%</td><td>${formatMetric(totals.spend_brl, "currency")}</td><td>${formatMetric(totals.spend_brl / totals.clicks, "currency")}</td><td>${formatMetric(totals.conversions, "decimal")}</td><td>${formatMetric(totals.spend_brl / totals.conversions, "currency")}</td></tr>` : ""}</tbody></table>`
+  const googleCampaignRows = (isDecember || isJuly || isJune) && data.campaign === "Todos" && canUseGoogle ? campaignRows : rows;
+  byId("google-ads-campaigns").innerHTML = (isWeekly || isDecember || isJuly || isJune) && googleCampaignRows.length
+    ? `<table aria-label="Campanhas Google Ads no período selecionado"><thead><tr><th>Campanha</th><th>Cliques</th><th>Impressões</th><th>CTR</th><th>Gasto</th><th>CPC médio</th><th>Conversões Ads</th><th>Custo/conv.</th></tr></thead><tbody>${googleCampaignRows.map((row) => `<tr><td>${row.campaign}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${decimal.format(row.clicks / row.impressions * 100)}%</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${formatMetric(row.spend_brl / row.clicks, "currency")}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${row.conversions ? formatMetric(row.spend_brl / row.conversions, "currency") : "—"}</td></tr>`).join("")}${googleCampaignRows.length > 1 ? `<tr><th scope="row">Total</th><td>${formatMetric(totals.clicks)}</td><td>${formatMetric(totals.impressions)}</td><td>${decimal.format(totals.clicks / totals.impressions * 100)}%</td><td>${formatMetric(totals.spend_brl, "currency")}</td><td>${formatMetric(totals.spend_brl / totals.clicks, "currency")}</td><td>${formatMetric(totals.conversions, "decimal")}</td><td>${totals.conversions ? formatMetric(totals.spend_brl / totals.conversions, "currency") : "—"}</td></tr>` : ""}</tbody></table>`
     : "";
   byId("google-ads-history").innerHTML = !isWeekly && hasGoogle && data.campaign === "Todos"
     ? `<div class="source-note"><strong>Histórico mensal conciliado</strong></div><table><thead><tr><th>Período</th><th>Cliques</th><th>Impressões</th><th>Conversões</th><th>Valor consumido</th><th>Fonte</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row.period}</td><td>${formatMetric(row.clicks)}</td><td>${formatMetric(row.impressions)}</td><td>${formatMetric(row.conversions, "decimal")}</td><td>${formatMetric(row.spend_brl, "currency")}</td><td>${row.source}</td></tr>`).join("")}</tbody></table>`
@@ -1120,6 +1134,10 @@ function renderChannelComparison(data) {
 }
 
 function renderOrganic(data) {
+  if (data.period === "Junho 2026" && !data.organic.length) {
+    byId("organic-bars").innerHTML = '<div class="empty">Instagram Insights de junho não disponível nesta base; nenhuma métrica foi estimada.</div>';
+    return;
+  }
   const rows = data.organic.map((row) => ({
     label: metricLabels[row.metric] || row.metric,
     note: row.period === "Julho 2026" ? `Relatório secundário, 01 a 23/07; variação informada: ${row.variation}` : row.variation ? `Variação informada: ${row.variation}` : row.source,
@@ -1134,7 +1152,7 @@ function renderPaidCampaigns(data) {
   byId("paid-count-label").textContent = `${rows.length} campanha${rows.length === 1 ? "" : "s"}`;
   const container = byId("campaign-bars");
   if (!rows.length) {
-    container.innerHTML = '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
+    container.innerHTML = data.period === "Junho 2026" ? '<div class="empty">Nenhuma campanha Meta com entrega em junho; as 24 linhas do export mensal têm métricas zero.</div>' : '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
     return;
   }
   const maxSpend = Math.max(...rows.map((row) => Number(row.spend_brl || 0)), 1);
@@ -1200,7 +1218,7 @@ function renderPaidCampaigns(data) {
 function renderTable(data) {
   const rows = [...data.paid].sort((a, b) => b.spend_brl - a.spend_brl);
   if (!rows.length) {
-    byId("paid-table").innerHTML = '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
+    byId("paid-table").innerHTML = data.period === "Junho 2026" ? '<div class="empty">Nenhuma campanha Meta com entrega em junho; as 24 linhas do export mensal têm métricas zero.</div>' : '<div class="empty">Nenhuma campanha do Meta nos filtros selecionados.</div>';
     return;
   }
   const trs = rows.map((row) => `
