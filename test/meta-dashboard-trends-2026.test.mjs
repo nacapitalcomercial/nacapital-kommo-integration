@@ -30,12 +30,15 @@ for (const kind of ["meta", "google"]) {
   assert.match(plot, /<svg class="trend-line"/);
   assert.match(plot, /<path class="trend-line-path series-0"/);
   assert.match(plot, /<path class="trend-line-path series-1"/);
+  assert.match(plot, /<path class="trend-line-path series-2"/);
+  assert.match(plot, /<path class="trend-line-path series-3"/);
   assert.match(plot, / C\d/);
   assert.doesNotMatch(plot, /trend-bars|trend-fill/);
   assert.equal((plot.match(/data-period="/g) || []).length, 12);
   assert.equal((elements.get(`${kind}-trend-controls`).innerHTML.match(/data-metric="/g) || []).length, 4);
-  assert.equal((elements.get(`${kind}-trend-controls`).innerHTML.match(/aria-pressed="true"/g) || []).length, 2);
-  assert.match(elements.get(`${kind}-trend-axes`).textContent, /Escalas independentes/);
+  assert.equal((elements.get(`${kind}-trend-controls`).innerHTML.match(/aria-pressed="true"/g) || []).length, 4);
+  assert.match(elements.get(`${kind}-trend-axes`).textContent, /tendências relativas/);
+  assert.match(plot, />100%<|>100%<\/text>/);
   assert.match(plot, /data-period="Janeiro 2026"/);
   assert.match(plot, /data-period="Dezembro 2026"/);
   assert.match(elements.get(`${kind}-trend-current`).innerHTML, /recorte parcial/);
@@ -44,8 +47,12 @@ for (const kind of ["meta", "google"]) {
 
 document.getElementById("period-filter").value = "Março 2026";
 elements.get("meta-trend-controls").onclick({ target: { closest: () => ({ dataset: { metric: "impressions" } }) } });
-assert.deepEqual([...dashboard.trendSelection.meta], ["spend", "impressions"]);
-assert.equal((elements.get("meta-trend-controls").innerHTML.match(/aria-pressed="true"/g) || []).length, 2);
+assert.deepEqual([...dashboard.trendSelection.meta], ["reach", "spend", "conversations"]);
+assert.equal((elements.get("meta-trend-controls").innerHTML.match(/aria-pressed="true"/g) || []).length, 3);
+assert.doesNotMatch(elements.get("meta-trend-plot").innerHTML, /<path class="trend-line-path series-2"/);
+elements.get("meta-trend-controls").onclick({ target: { closest: () => ({ dataset: { metric: "impressions" } }) } });
+assert.deepEqual([...dashboard.trendSelection.meta], ["reach", "spend", "impressions", "conversations"]);
+assert.match(elements.get("meta-trend-plot").innerHTML, /<path class="trend-line-path series-2"/);
 
 dashboard.trendSelection.meta = ["conversations"];
 dashboard.renderTrendChart("meta", "Março 2026");

@@ -535,8 +535,7 @@
       border-radius: 28px;
       box-shadow: var(--shadow);
     }
-    .trend-meta { --series-0: var(--orange); --series-1: #278d86; }
-    .trend-google { --series-0: var(--blue); --series-1: #d64d39; }
+    .trend-panel { --series-0: #246da4; --series-1: #b64f29; --series-2: #197c72; --series-3: #70518d; }
     .trend-head {
       display: flex;
       align-items: start;
@@ -561,6 +560,8 @@
     }
     .trend-controls button[aria-pressed="true"].series-0 { border-color: var(--series-0); background: var(--series-0); color: #fff; }
     .trend-controls button[aria-pressed="true"].series-1 { border-color: var(--series-1); background: var(--series-1); color: #fff; }
+    .trend-controls button[aria-pressed="true"].series-2 { border-color: var(--series-2); background: var(--series-2); color: #fff; }
+    .trend-controls button[aria-pressed="true"].series-3 { border-color: var(--series-3); background: var(--series-3); color: #fff; }
     .trend-card-name { display: block; font-size: 12px; font-weight: 700; line-height: 1.25; }
     .trend-controls strong { display: block; margin-top: 10px; font-size: clamp(19px, 2vw, 26px); line-height: 1.1; }
     .trend-axis-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
@@ -571,13 +572,15 @@
     .trend-line-path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .trend-line-path.series-0, .trend-dot.series-0 { stroke: var(--series-0); }
     .trend-line-path.series-1, .trend-dot.series-1 { stroke: var(--series-1); }
+    .trend-line-path.series-2, .trend-dot.series-2 { stroke: var(--series-2); }
+    .trend-line-path.series-3, .trend-dot.series-3 { stroke: var(--series-3); }
     .trend-dot { fill: var(--card); stroke-width: 3; }
     .trend-point.is-selected .trend-dot.series-0 { fill: var(--series-0); }
     .trend-point.is-selected .trend-dot.series-1 { fill: var(--series-1); }
+    .trend-point.is-selected .trend-dot.series-2 { fill: var(--series-2); }
+    .trend-point.is-selected .trend-dot.series-3 { fill: var(--series-3); }
     .trend-point { cursor: pointer; }
     .trend-point text, .trend-tick { fill: var(--muted); font-family: inherit; font-size: 12px; }
-    .trend-tick.series-0 { fill: var(--series-0); }
-    .trend-tick.series-1 { fill: var(--series-1); }
     .trend-point.is-selected text { fill: var(--navy); font-weight: 700; }
     .trend-point:focus-visible { outline: none; }
     .trend-point:focus-visible .trend-dot { stroke: var(--navy); stroke-width: 5; }
@@ -669,7 +672,7 @@
 
   <section class="trend-panel trend-meta" aria-label="Evolução mensal Meta e Instagram">
     <div class="trend-head">
-      <div><div class="eyebrow">Meta e Instagram</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas. Selecione até dois indicadores para comparar.</p></div>
+      <div><div class="eyebrow">Meta e Instagram</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas. Toque em um cartão para mostrar ou ocultar sua linha.</p></div>
     </div>
     <div class="trend-controls" id="meta-trend-controls" aria-label="Indicadores do gráfico Meta"></div>
     <p class="trend-axis-note" id="meta-trend-axes"></p>
@@ -698,7 +701,7 @@
 
   <section class="trend-panel trend-google" aria-label="Evolução mensal Google Ads">
     <div class="trend-head">
-      <div><div class="eyebrow">Google Ads</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas. Selecione até dois indicadores para comparar.</p></div>
+      <div><div class="eyebrow">Google Ads</div><h2>Evolução mês a mês</h2><p>2026 · todas as campanhas. Toque em um cartão para mostrar ou ocultar sua linha.</p></div>
     </div>
     <div class="trend-controls" id="google-trend-controls" aria-label="Indicadores do gráfico Google"></div>
     <p class="trend-axis-note" id="google-trend-axes"></p>
@@ -1149,7 +1152,10 @@ const TREND_METRICS = {
     { key: "spend", label: "Gasto" },
   ],
 };
-const trendSelection = { meta: ["reach", "spend"], google: ["clicks", "impressions"] };
+const trendSelection = {
+  meta: TREND_METRICS.meta.map((metric) => metric.key),
+  google: TREND_METRICS.google.map((metric) => metric.key),
+};
 
 function monthlyMetaMetrics(period) {
   const profile = REPORT_DATA.organicRows.find((row) => row.period === period && row.metric === "Alcance" && row.scope !== "ytd");
@@ -1214,8 +1220,9 @@ function renderTrendChart(kind, selectedPeriod) {
   const chartRight = 880;
   const chartTop = 30;
   const chartBottom = 180;
-  const series = selected.map((key, seriesIndex) => {
-    const metric = metrics.find((item) => item.key === key);
+  const series = selected.map((key) => {
+    const metricIndex = metrics.findIndex((item) => item.key === key);
+    const metric = metrics[metricIndex];
     const maximum = Math.max(0, ...values.map((item) => item[key] ?? 0));
     const points = values.map((item, index) => {
       const value = item[key];
@@ -1225,16 +1232,17 @@ function renderTrendChart(kind, selectedPeriod) {
         value,
       };
     });
-    return { key, label: metric.label, index: seriesIndex, maximum, points, paths: trendSeriesPath(points) };
+    return { key, label: metric.label, index: metricIndex, maximum, points, paths: trendSeriesPath(points) };
   });
   const selectedIndex = months.indexOf(selectedPeriod);
   const controls = byId(`${kind}-trend-controls`);
   controls.innerHTML = metrics.map(({ key, label }) => {
-    const seriesIndex = selected.indexOf(key);
+    const metricIndex = metrics.findIndex((item) => item.key === key);
+    const active = selected.includes(key);
     const item = selectedIndex < 0 ? null : values[selectedIndex];
     const value = item ? item[key] : null;
     const approximate = kind === "meta" && key === "reach" && item?.approximate;
-    return `<button type="button" class="${seriesIndex < 0 ? "" : `series-${seriesIndex}`}" data-metric="${key}" aria-pressed="${seriesIndex >= 0}" aria-label="${label}: ${trendExact(value, key, approximate)}; ${seriesIndex < 0 ? "mostrar no gráfico" : "visível no gráfico"}"><span class="trend-card-name">${label}</span><strong>${value === null ? "—" : trendExact(value, key, approximate)}</strong></button>`;
+    return `<button type="button" class="series-${metricIndex}" data-metric="${key}" aria-pressed="${active}" aria-label="${label}: ${trendExact(value, key, approximate)}; ${active ? "visível" : "oculto"} no gráfico"><span class="trend-card-name">${label}</span><strong>${value === null ? "—" : trendExact(value, key, approximate)}</strong></button>`;
   }).join("");
   controls.onclick = (event) => {
     const button = event.target.closest("button[data-metric]");
@@ -1242,18 +1250,18 @@ function renderTrendChart(kind, selectedPeriod) {
     const key = button.dataset.metric;
     trendSelection[kind] = selected.includes(key)
       ? selected.length === 1 ? selected : selected.filter((item) => item !== key)
-      : [...selected.slice(-1), key];
+      : metrics.map((item) => item.key).filter((item) => selected.includes(item) || item === key);
     renderTrendChart(kind, byId("period-filter").value);
   };
-  byId(`${kind}-trend-axes`).textContent = series.length === 2
-    ? `Escalas independentes: ${series[0].label} à esquerda; ${series[1].label} à direita. Toque em um mês para filtrar.`
-    : `${series[0].label} à esquerda. Toque em outro cartão para comparar duas métricas.`;
+  byId(`${kind}-trend-axes`).textContent = "Cada linha usa seu próprio máximo de 2026 como 100%; as alturas mostram tendências relativas, não valores equivalentes. Valores reais nos cartões e ao tocar nos pontos.";
   const plot = byId(`${kind}-trend-plot`);
-  plot.innerHTML = `<svg class="trend-line" viewBox="0 0 960 236" role="group" aria-label="Gráfico de linha: ${series.map((item) => item.label).join(" e ")} por mês em 2026, com escalas independentes">
+  plot.innerHTML = `<svg class="trend-line" viewBox="0 0 960 236" role="group" aria-label="Gráfico de linha: ${series.map((item) => item.label).join(", ")} por mês em 2026, cada série de zero a seu próprio máximo">
     <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="${chartTop}" y2="${chartTop}" />
     <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="105" y2="105" />
     <line class="trend-gridline" x1="${chartLeft}" x2="${chartRight}" y1="${chartBottom}" y2="${chartBottom}" />
-    ${series.map((item) => `<text class="trend-tick series-${item.index}" x="${item.index ? 890 : 68}" y="34" text-anchor="${item.index ? "start" : "end"}">${item.maximum ? trendCompact(item.maximum, item.key) : ""}</text><text class="trend-tick series-${item.index}" x="${item.index ? 890 : 68}" y="184" text-anchor="${item.index ? "start" : "end"}">0</text>`).join("")}
+    <text class="trend-tick" x="68" y="34" text-anchor="end">100%</text>
+    <text class="trend-tick" x="68" y="109" text-anchor="end">50%</text>
+    <text class="trend-tick" x="68" y="184" text-anchor="end">0%</text>
     ${selectedIndex >= 0 ? `<line class="trend-guide" x1="${series[0].points[selectedIndex].x}" x2="${series[0].points[selectedIndex].x}" y1="${chartTop}" y2="${chartBottom}" />` : ""}
     ${series.map((item) => item.paths.map((path) => `<path class="trend-line-path series-${item.index}" d="${path}" />`).join("")).join("")}
     ${months.map((period, index) => {
