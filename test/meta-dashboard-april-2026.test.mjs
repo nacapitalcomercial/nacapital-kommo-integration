@@ -18,7 +18,8 @@ const document = {
   createElement() { return { className: "", innerHTML: "" }; },
 };
 const dashboard = vm.runInNewContext(`${code}\n({ report: REPORT_DATA, filteredData, getPreviousReachTarget, render })`, { document });
-assert.equal(dashboard.report.paidRows.filter((row) => row.period === "Abril 2026").length, 2, "historical records should remain preserved");
+assert.equal(dashboard.report.paidRows.filter((row) => row.period === "Abril 2026").length, 0, "campaigns ending in April were reconciled to March delivery");
+assert.equal(dashboard.report.paidRows.filter((row) => row.period === "Março 2026").length, 4);
 const filtered = dashboard.filteredData();
 assert.equal(filtered.paid.length, 0, "campaigns grouped by end date must not count as April spend");
 assert.equal(filtered.billing.length, 1);
