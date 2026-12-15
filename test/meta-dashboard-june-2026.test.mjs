@@ -26,14 +26,22 @@ for (const key of ["clicks", "impressions", "conversions", "spend_brl"]) {
   assert.equal(sum(dashboard.campaigns, key).toFixed(2), google[key].toFixed(2));
 }
 assert.equal(dashboard.filteredData().paid.length, 0);
-assert.equal(dashboard.filteredData().organic.length, 0);
+assert.equal(dashboard.filteredData().organic.length, 6);
+const profile = dashboard.report.organicRows.filter((row) => row.period === "Junho 2026");
+assert.equal(profile.find((row) => row.metric === "Visualizacoes").value, 94894);
+assert.equal(profile.find((row) => row.metric === "Alcance").value, 24600);
+assert.ok(profile.find((row) => row.metric === "Alcance").approximate);
+assert.equal(profile.find((row) => row.metric === "Cliques no link").value, 30);
+assert.equal(profile.find((row) => row.metric === "Seguidores").value, 118);
 assert.equal(dashboard.filteredData().billing.length, 1);
 assert.equal(dashboard.filteredData().billing[0].spend_brl, 0);
 dashboard.render();
 assert.match(elements.get("management-cards").children[2].innerHTML, /R\$\s*0,00/);
 assert.match(elements.get("management-cards").children[3].innerHTML, /<strong>0<\/strong>/);
-assert.match(elements.get("management-cards").children[1].innerHTML, /indisponível/);
-assert.match(elements.get("organic-bars").innerHTML, /não disponível/);
+assert.match(elements.get("management-cards").children[0].innerHTML, /≈ 8\.400/);
+assert.match(elements.get("management-cards").children[0].innerHTML, /293%/);
+assert.match(elements.get("management-cards").children[1].innerHTML, /≈ 24\.600/);
+assert.equal(elements.get("organic-bars").children.length, 6);
 assert.match(elements.get("google-ads-cards").children[0].innerHTML, /97/);
 assert.match(elements.get("google-ads-cards").children[2].innerHTML, /<strong>0<\/strong>/);
 assert.match(elements.get("google-ads-cards").children[2].innerHTML, /cliques não equivalem a conversões/);
