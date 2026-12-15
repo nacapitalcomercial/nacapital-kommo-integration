@@ -46,13 +46,15 @@ assert.equal(sum(filtered.paid, "reach"), 4551);
 assert.equal(sum(filtered.paid, "link_clicks"), 51);
 assert.equal(dashboard.conversationCount(filtered.paid), 37);
 assert.equal(dashboard.getPreviousReachTarget("Março 2026").value, 19951);
+assert.equal(dashboard.getPreviousReachTarget("Fevereiro 2026").value, 9351);
 const google = dashboard.report.googleAdsHistory.find((row) => row.period === "Fevereiro 2026");
 assert.deepEqual([google.clicks, google.impressions, google.conversions, google.spend_brl], [262, 4307, 28, 921.82]);
 for (const key of ["clicks", "impressions", "conversions", "spend_brl"]) {
   assert.equal(sum(dashboard.googleCampaigns, key).toFixed(2), google[key].toFixed(2));
 }
 dashboard.render();
-assert.match(elements.get("management-cards").children[0].innerHTML, /Comparação mensal indisponível/);
+assert.match(elements.get("management-cards").children[0].innerHTML, /≈ 9\.351/);
+assert.match(elements.get("management-cards").children[0].innerHTML, /213%/);
 assert.match(elements.get("management-cards").children[1].innerHTML, /≈ 15\.400/);
 assert.match(elements.get("management-cards").children[2].innerHTML, /556,12/);
 assert.match(elements.get("management-cards").children[3].innerHTML, /<strong>37<\/strong>/);
