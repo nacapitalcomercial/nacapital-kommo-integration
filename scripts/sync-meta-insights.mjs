@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { attributedConversations } from "./meta-attribution.mjs";
 
 const repo = new URL("../", import.meta.url);
 const reportPath = new URL("docs/meta-ads-ultimo-mes/index.html", repo);
@@ -16,7 +17,7 @@ const iso = (date) => date.toISOString().slice(0, 10);
 const today = iso(now);
 const yearStart = `${now.getUTCFullYear()}-01-01`;
 const monthStart = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
-const monthNames = ["Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const monthPeriod = `${monthNames[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
 
 async function graphGet(path, params = {}) {
@@ -42,6 +43,16 @@ async function fetchAll(path, params) {
 }
 
 async function insightMetric(since, until, metric) {
+  if (metric === "reach") {
+    const rows = await fetchAll(`${igUserId}/insights`, {
+      metric, period: "total_over_range", metric_type: "total_value", since, until,
+    });
+    const reach = Number(rows[0]?.total_value?.value ?? rows[0]?.values?.[0]?.value);
+    if (!Number.isFinite(reach) || reach < 0 || !rows.length) {
+      throw new Error("Alcance do intervalo indisponível; não somar alcance diário.");
+    }
+    return reach;
+  }
   const rows = await fetchAll(`${igUserId}/insights`, {
     metric,
     period: "day",
@@ -84,12 +95,6 @@ async function readPaid(since, until) {
   });
 }
 
-function campaignResults(row) {
-  return (row.actions || [])
-    .filter((action) => /messaging_conversation_started|lead|purchase/i.test(action.action_type || ""))
-    .reduce((total, action) => total + Number(action.value || 0), 0);
-}
-
 function replaceRows(rows, period, source, scope) {
   return rows.map(({ metric, value }) => ({
     channel: "Organico",
@@ -107,6 +112,7 @@ const [monthlyOrganic, ytdOrganic, paidRows] = await Promise.all([
   readOrganic(yearStart, today),
   readPaid(monthStart, today),
 ]);
+if (!paidRows.length) throw new Error("Meta Ads retornou zero campanhas; exportação anterior preservada para revisão.");
 
 const html = await fs.readFile(reportPath, "utf8");
 const startMarker = "const REPORT_DATA = ";
@@ -118,22 +124,27 @@ if (start < 0 || end < 0) throw new Error("Could not locate REPORT_DATA in the d
 const data = JSON.parse(html.slice(start + startMarker.length, end));
 const source = `Meta Graph API ${monthStart} a ${today}`;
 const ytdSource = `Meta Graph API ${yearStart} a ${today}`;
+const monthlyMetrics = new Set(monthlyOrganic.map((row) => row.metric));
+const ytdMetrics = new Set(ytdOrganic.map((row) => row.metric));
 data.organicRows = data.organicRows.filter((row) => !(
-  (row.period === monthPeriod && row.scope !== "ytd") ||
-  (row.period === `Ano ${now.getUTCFullYear()}` && row.scope === "ytd")
+  (row.period === monthPeriod && row.scope !== "ytd" && monthlyMetrics.has(row.metric)) ||
+  (row.period === `Ano ${now.getUTCFullYear()}` && row.scope === "ytd" && ytdMetrics.has(row.metric))
 ));
 data.organicRows.push(...replaceRows(monthlyOrganic, monthPeriod, source));
 data.organicRows.push(...replaceRows(ytdOrganic, `Ano ${now.getUTCFullYear()}`, ytdSource, "ytd"));
 
-const paidPeriodRows = paidRows.map((row) => ({
+const paidPeriodRows = paidRows.map((row) => {
+  const conversations = attributedConversations(row.actions);
+  return {
   channel: "Pago",
   period: monthPeriod,
   campaign: row.campaign_name || "Campanha sem nome",
   status: "Atualizado via API",
   objective: row.objective || "Outros",
-  result_type: "Resultados da Meta API",
-  results: campaignResults(row),
-  cost_per_result_brl: campaignResults(row) ? Number(row.spend || 0) / campaignResults(row) : 0,
+  result_type: "Conversas por mensagem iniciadas",
+  results: conversations,
+  conversations_started: conversations,
+  cost_per_result_brl: conversations ? Number(row.spend || 0) / conversations : 0,
   budget_brl: 0,
   budget_type: "API",
   spend_brl: Number(row.spend || 0),
@@ -142,7 +153,8 @@ const paidPeriodRows = paidRows.map((row) => ({
   end_date: today,
   attribution: "Meta Graph API",
   source: source,
-}));
+  };
+});
 data.paidRows = data.paidRows.filter((row) => row.period !== monthPeriod);
 data.paidRows.push(...paidPeriodRows);
 data.billingRows = data.billingRows.filter((row) => row.period !== monthPeriod);
