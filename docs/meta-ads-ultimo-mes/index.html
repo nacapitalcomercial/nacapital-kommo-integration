@@ -604,7 +604,7 @@
     .kommo-head p { max-width: 640px; margin: 8px 0 0; color: var(--muted); line-height: 1.45; }
     .kommo-filters { display: flex; flex-wrap: wrap; gap: 10px; }
     .kommo-filters > label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
-    .kommo-filters select { min-width: 160px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--navy); font: inherit; font-size: 14px; }
+    .kommo-filters select, .media-overview select { min-width: 160px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--navy); font: inherit; font-size: 14px; }
     .kommo-month-picker { position: relative; min-width: 210px; }
     .kommo-filter-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
     .kommo-month-picker summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 41px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--navy); background: var(--card); cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; }
@@ -628,7 +628,7 @@
     .kommo-audit th:first-child, .kommo-audit td:first-child { text-align: left; }
     .kommo-audit thead, .kommo-audit tfoot { color: var(--navy); background: var(--soft); font-weight: 800; }
     .kommo-audit tr.is-selected { background: #e7f1f5; }
-    .kommo-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin: 24px 0 18px; color: var(--muted); }
+    .kommo-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 0; color: var(--muted); }
     .kommo-summary strong { color: var(--navy); font-size: clamp(30px, 4vw, 46px); line-height: 1; }
     .platform-summary-card { display: grid; gap: 3px; min-width: 210px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px; }
     .platform-summary-card span { color: var(--muted); font-size: 12px; font-weight: 800; }
@@ -647,7 +647,7 @@
     .kommo-row.category-4 { --category-color: #70518d; }
     .kommo-row.category-5 { --category-color: #a5a89c; }
     .kommo-row.category-6 { --category-color: #ac7726; }
-    .crm-overview { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .crm-overview { margin-top: 24px; padding: 22px; border: 1px solid #cfddd5; border-radius: 22px; background: #f2f7f3; }
     .crm-overview-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; }
     .crm-overview h3 { margin: 0; color: var(--navy); font-size: clamp(20px, 2.5vw, 27px); }
     .crm-overview-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
@@ -655,6 +655,12 @@
     .crm-total small { color: var(--muted); font-size: 12px; font-weight: 600; }
     .crm-overview .kommo-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .crm-overview .kommo-row { grid-template-columns: minmax(118px, 155px) minmax(0, 1fr) 42px; gap: 9px; }
+    .media-overview { margin-top: 18px; padding: 22px; border: 1px solid #d5e4ee; border-radius: 22px; background: #eef5f9; }
+    .media-overview-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px 20px; }
+    .media-overview h3 { margin: 0; color: var(--navy); font-size: clamp(20px, 2.5vw, 27px); }
+    .media-overview p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .media-overview label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .media-overview .platform-summary-card { background: var(--card); }
     .empty {
       color: var(--muted);
       background: var(--soft);
@@ -687,7 +693,7 @@
       .trend-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kommo-panel { padding: 22px; border-radius: 22px; }
       .crm-overview .kommo-bars { grid-template-columns: 1fr; }
-      .kommo-filters, .kommo-filters > label, .kommo-filters select, .kommo-month-picker { width: 100%; }
+      .kommo-filters, .kommo-month-picker, .media-overview label, .media-overview select { width: 100%; }
       .kommo-month-menu { left: 0; right: auto; width: 100%; }
       .kommo-row { grid-template-columns: minmax(100px, 125px) minmax(0, 1fr) 32px; gap: 8px; padding: 9px; }
       .google-grid { grid-template-columns: 1fr; }
@@ -797,7 +803,6 @@
             </div>
           </details>
         </div>
-        <label>Plataforma<select id="kommo-category-filter"></select></label>
       </div>
     </div>
     <div class="crm-overview" aria-label="Leads por origem no Kommo">
@@ -808,19 +813,25 @@
       <div class="kommo-bars" id="crm-origin-bars"></div>
       <p class="source-note" id="crm-origin-note"></p>
     </div>
-    <div class="kommo-summary" id="kommo-summary"></div>
-    <div class="kommo-bars" id="kommo-bars"></div>
+    <div class="media-overview" aria-label="Resultados atribuídos das plataformas">
+      <div class="media-overview-head">
+        <div><h3>Resultados atribuídos pelas plataformas</h3><p>Eventos de mídia, não leads únicos. Não comparar nem somar ao total do Kommo.</p></div>
+        <label>Filtrar somente mídia<select id="kommo-category-filter"></select></label>
+      </div>
+      <div class="kommo-summary" id="kommo-summary"></div>
+      <p class="source-note" id="kommo-source"></p>
+    </div>
     <details class="kommo-audit">
-      <summary>Conferir os resultados mês a mês</summary>
+      <summary>Conferir cada fonte mês a mês</summary>
       <div class="kommo-audit-body">
-        <p>As duas colunas usam medidas diferentes e não formam um total conjunto. Traço indica ausência de dado documentado; zero indica resultado verificado como zero.</p>
+        <h3>Resultados atribuídos na mídia</h3>
+        <p>Conversas Meta e conversões Google são métricas diferentes, sem total conjunto. Traço indica ausência de dado documentado; zero indica resultado verificado como zero.</p>
         <div class="kommo-audit-scroll" id="kommo-audit-table"></div>
         <h3>Leads por origem no Kommo</h3>
-        <p>Contagem separada de leads únicos do CRM. O filtro de meses vale para o total desta tabela; o filtro de plataforma acima não altera origens do Kommo.</p>
+        <p>Contagem separada de leads únicos do CRM. O filtro de meses vale para esta tabela; o filtro de mídia acima não altera origens do Kommo.</p>
         <div class="kommo-audit-scroll" id="kommo-leads-audit-table"></div>
       </div>
     </details>
-    <p class="source-note" id="kommo-source"></p>
   </section>
 
   <section class="grid">
@@ -1789,11 +1800,9 @@ function renderKommoChart() {
   const selected = category === "Todas" ? platforms : platforms.filter((item) => item.key === category);
   const totals = selected.map((item) => {
     const values = months.map((month) => item.value(periodFor(month))).filter((value) => value !== null);
-    const yearValues = MONTH_NAMES.map((name) => item.value(`${name} 2026`)).filter((value) => value !== null);
-    return { ...item, count: values.length, total: values.reduce((sum, value) => sum + value, 0), yearTotal: yearValues.reduce((sum, value) => sum + value, 0) };
+    return { ...item, count: values.length, total: values.reduce((sum, value) => sum + value, 0) };
   });
   byId("kommo-summary").innerHTML = months.length ? totals.map((item) => `<div class="platform-summary-card"><span>${item.name} · ${item.metric}</span><strong>${item.count ? item.format(item.total) : "—"}</strong><small>${item.count === months.length ? `${months.length} ${months.length === 1 ? "mês" : "meses"} selecionado${months.length === 1 ? "" : "s"}` : `${item.count} de ${months.length} meses com dados`}</small></div>`).join("") : '<span>Selecione um ou mais meses para ver os resultados atribuídos.</span>';
-  byId("kommo-bars").innerHTML = months.length ? totals.map((item) => `<div class="kommo-row category-${item.key === "Meta" ? 3 : 1}"><div class="kommo-row-label">${item.name}<small>${item.metric}; não representa contatos únicos</small></div><div class="kommo-track" role="img" aria-label="${item.name}: ${item.count ? item.format(item.total) : "sem dados"} ${item.metric.toLowerCase()} no recorte"><span class="kommo-fill" style="width:${item.count && item.yearTotal ? Math.min(100, item.total / item.yearTotal * 100) : 0}%"></span></div><div class="kommo-count">${item.count ? item.format(item.total) : "—"}</div></div>`).join("") : "";
   const auditRows = MONTH_NAMES.map((name, index) => {
     const key = `2026-${String(index + 1).padStart(2, "0")}`;
     const period = `${name} 2026`;
