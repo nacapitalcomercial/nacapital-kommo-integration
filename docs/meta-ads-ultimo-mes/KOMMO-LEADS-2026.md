@@ -1,6 +1,6 @@
 # Chegadas de leads do Kommo em 2026
 
-Arquivo historico: em 15/12/2026, o quadro do painel de midia passou a mostrar resultados atribuidos por Meta Ads e Google Ads, conforme solicitacao do usuario. `kommo-leads-2026.js` nao e mais carregado pela pagina. O agregado foi preservado para rastreabilidade, sem nomes, telefones, mensagens ou IDs de leads. As conversas atribuidas do Meta e as conversoes atribuidas do Google nao sao contatos unicos e nao devem ser somadas.
+O quadro principal do painel de midia mostra resultados atribuidos por Meta Ads e Google Ads, que nao sao contatos unicos e nao devem ser somados. A tabela expandida do mesmo quadro carrega `kommo-leads-2026.js` apenas para mostrar, separadamente, leads unicos por origem e mes de criacao. O agregado nao contem nomes, telefones, mensagens ou IDs de leads.
 
 ## Criterio da extracao arquivada
 

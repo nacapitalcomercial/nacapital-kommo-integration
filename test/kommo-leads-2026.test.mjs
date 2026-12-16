@@ -15,7 +15,7 @@ assert.equal(Object.values(data.months["2026-12"]).reduce((sum, value) => sum + 
 assert.doesNotMatch(dataFile, /"(?:leadId|contactId|phone|email|name)"\s*:/i);
 
 const html = readFileSync(new URL("../docs/meta-ads-ultimo-mes/index.html", import.meta.url), "utf8");
-assert.doesNotMatch(html, /<script src="kommo-leads-2026\.js"><\/script>/);
+assert.match(html, /<script src="kommo-leads-2026\.js"><\/script>/);
 assert.match(html, /Resultados atribuídos por plataforma/);
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script);
@@ -33,7 +33,7 @@ const document = {
   },
   createElement() { return { value: "", textContent: "" }; },
 };
-const dashboard = vm.runInNewContext(`${code}\n({ setupKommoFilters, renderKommoChart, setKommoMonths })`, { document });
+const dashboard = vm.runInNewContext(`${dataFile}\n${code}\n({ setupKommoFilters, renderKommoChart, setKommoMonths })`, { document });
 document.getElementById("period-filter").value = "Dezembro 2026";
 dashboard.setupKommoFilters();
 assert.equal((elements.get("kommo-month-options").innerHTML.match(/data-kommo-month=/g) || []).length, 12);
@@ -51,10 +51,15 @@ assert.equal(data.months["2026-11"].Meta, 30);
 assert.match(elements.get("kommo-summary").innerHTML, /Meta Ads · Conversas atribuídas<\/span><strong>41<\/strong>/);
 assert.match(elements.get("kommo-summary").innerHTML, /Google Ads · Conversões atribuídas<\/span><strong>100,00<\/strong>/);
 assert.match(elements.get("kommo-audit-table").innerHTML, /<th scope="row">Novembro 2026<\/th><td>41<\/td><td>100,00<\/td>/);
+assert.match(elements.get("kommo-leads-audit-table").innerHTML, /<th scope="row">Novembro 2026<\/th>[\s\S]*?<td>30<\/td>/);
 dashboard.setKommoMonths(Object.keys(data.months));
 assert.match(elements.get("kommo-month-summary").textContent, /Ano inteiro/);
 assert.equal(elements.get("kommo-all-months").checked, true);
 assert.doesNotMatch(elements.get("kommo-summary").innerHTML, /997/);
+assert.match(elements.get("kommo-leads-audit-table").innerHTML, /<th scope="row">Meses selecionados<\/th>[\s\S]*?<td>997<\/td>/);
+assert.match(elements.get("kommo-leads-audit-table").innerHTML, /Base \/ Retorno/);
+assert.match(elements.get("kommo-leads-audit-table").innerHTML, /Indicação/);
+assert.match(elements.get("kommo-leads-audit-table").innerHTML, /Eventos/);
 elements.get("kommo-category-filter").value = "Meta";
 dashboard.renderKommoChart();
 assert.equal((elements.get("kommo-bars").innerHTML.match(/class="kommo-row category-/g) || []).length, 1);
