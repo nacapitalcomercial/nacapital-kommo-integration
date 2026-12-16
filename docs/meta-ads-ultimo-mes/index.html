@@ -647,6 +647,14 @@
     .kommo-row.category-4 { --category-color: #70518d; }
     .kommo-row.category-5 { --category-color: #a5a89c; }
     .kommo-row.category-6 { --category-color: #ac7726; }
+    .crm-overview { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .crm-overview-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; }
+    .crm-overview h3 { margin: 0; color: var(--navy); font-size: clamp(20px, 2.5vw, 27px); }
+    .crm-overview-head p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .crm-total { color: var(--navy); font-size: 26px; font-weight: 800; white-space: nowrap; }
+    .crm-total small { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .crm-overview .kommo-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .crm-overview .kommo-row { grid-template-columns: minmax(118px, 155px) minmax(0, 1fr) 42px; gap: 9px; }
     .empty {
       color: var(--muted);
       background: var(--soft);
@@ -678,6 +686,7 @@
       .trend-panel { padding: 22px; border-radius: 22px; }
       .trend-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kommo-panel { padding: 22px; border-radius: 22px; }
+      .crm-overview .kommo-bars { grid-template-columns: 1fr; }
       .kommo-filters, .kommo-filters > label, .kommo-filters select, .kommo-month-picker { width: 100%; }
       .kommo-month-menu { left: 0; right: auto; width: 100%; }
       .kommo-row { grid-template-columns: minmax(100px, 125px) minmax(0, 1fr) 32px; gap: 8px; padding: 9px; }
@@ -770,12 +779,12 @@
     <p class="source-note">Dezembro é parcial. Conversões são atribuídas pelo Google Ads, não equivalem a conversas recebidas.</p>
   </section>
 
-  <section class="kommo-panel" aria-label="Resultados atribuídos por plataforma">
+  <section class="kommo-panel" aria-label="Origens dos leads e resultados atribuídos">
     <div class="kommo-head">
       <div>
-        <div class="eyebrow">Meta Ads e Google Ads · atribuição</div>
-        <h2>Resultados atribuídos por plataforma</h2>
-        <p>Meta: conversas iniciadas atribuídas. Google: conversões atribuídas. Não são contatos únicos e não são somados entre si.</p>
+        <div class="eyebrow">NaCapital · entradas e mídia</div>
+        <h2>Origens dos leads e resultados de mídia</h2>
+        <p>Leads únicos do Kommo por origem; abaixo, conversas e conversões atribuídas pelas plataformas. Essas medidas não são somadas entre si.</p>
       </div>
       <div class="kommo-filters">
         <div class="kommo-month-picker">
@@ -790,6 +799,14 @@
         </div>
         <label>Plataforma<select id="kommo-category-filter"></select></label>
       </div>
+    </div>
+    <div class="crm-overview" aria-label="Leads por origem no Kommo">
+      <div class="crm-overview-head">
+        <div><h3>Entradas por origem no Kommo</h3><p>Leads únicos do CRM; não somar a conversas ou conversões atribuídas.</p></div>
+        <div class="crm-total" id="crm-total"></div>
+      </div>
+      <div class="kommo-bars" id="crm-origin-bars"></div>
+      <p class="source-note" id="crm-origin-note"></p>
     </div>
     <div class="kommo-summary" id="kommo-summary"></div>
     <div class="kommo-bars" id="kommo-bars"></div>
@@ -1795,8 +1812,24 @@ function renderKommoChart() {
     const selectedCounts = Object.fromEntries(leadCategories.map((item) => [item, months.reduce((sum, month) => sum + leadsReport.months[month][item], 0)]));
     const selectedTotal = Object.values(selectedCounts).reduce((sum, value) => sum + value, 0);
     const extractedAt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(leadsReport.asOf));
+    const originNotes = {
+      Instagram: "Origem declarada no CRM",
+      Google: "Origem ou rastro Google no CRM",
+      "Indicação": "Indicação ou parceria declarada",
+      Meta: "Rastro pago Meta no CRM; não é o total de conversas",
+      "Base / Retorno": "Origem ou etiqueta explícita de retorno",
+      "Não sabemos": "Origem ainda não identificada",
+      Eventos: "Origem Evento declarada",
+    };
+    const maximum = Math.max(1, ...Object.values(selectedCounts));
+    byId("crm-total").innerHTML = months.length ? `${formatMetric(selectedTotal)} <small>leads no recorte</small>` : "—";
+    byId("crm-origin-bars").innerHTML = months.length ? leadCategories.map((item, index) => `<div class="kommo-row category-${index}"><div class="kommo-row-label">${item}<small>${originNotes[item]}</small></div><div class="kommo-track" role="img" aria-label="${item}: ${formatMetric(selectedCounts[item])} leads no recorte"><span class="kommo-fill" style="width:${selectedCounts[item] ? Math.max(2, selectedCounts[item] / maximum * 100) : 0}%"></span></div><div class="kommo-count">${formatMetric(selectedCounts[item])}</div></div>`).join("") : '<div class="empty">Selecione um ou mais meses para ver as origens dos leads.</div>';
+    byId("crm-origin-note").textContent = `Fonte: Kommo, extração de ${extractedAt}. Base / Retorno inclui somente origem ou etiqueta explícita, não necessariamente todos os contatos com histórico anterior. Dezembro é parcial.`;
     byId("kommo-leads-audit-table").innerHTML = `<table><thead><tr><th scope="col">Mês de criação</th>${leadCategories.map((item) => `<th scope="col">${item}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody>${leadRows}</tbody><tfoot><tr><th scope="row">Meses selecionados</th>${leadCategories.map((item) => `<td>${formatMetric(selectedCounts[item])}</td>`).join("")}<td>${formatMetric(selectedTotal)}</td></tr></tfoot></table><p>Fonte: Kommo API v4, extração de ${extractedAt}; dezembro é parcial. Base / Retorno requer origem ou etiqueta explícita e pode não incluir todos os contatos com histórico anterior. “Não sabemos” não significa orgânico. Eventos exige origem Evento declarada, não apenas interesse no serviço.</p>`;
   } else {
+    byId("crm-total").textContent = "—";
+    byId("crm-origin-bars").innerHTML = '<div class="empty">Agregado do Kommo indisponível nesta cópia do painel.</div>';
+    byId("crm-origin-note").textContent = "";
     byId("kommo-leads-audit-table").innerHTML = '<p>Agregado do Kommo indisponível nesta cópia do painel.</p>';
   }
   byId("kommo-source").textContent = "Fontes: exportações mensais do Meta Ads Manager e Google Ads já documentadas neste painel. Resultados atribuídos não são contatos únicos; meses sem exportação aparecem como indisponíveis, nunca como zero presumido. A planilha de leads vinculada foi atualizada pela última vez em julho e não documenta novembro.";

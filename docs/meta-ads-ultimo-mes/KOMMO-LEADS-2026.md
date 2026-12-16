@@ -1,6 +1,6 @@
 # Chegadas de leads do Kommo em 2026
 
-O quadro principal do painel de midia mostra resultados atribuidos por Meta Ads e Google Ads, que nao sao contatos unicos e nao devem ser somados. A tabela expandida do mesmo quadro carrega `kommo-leads-2026.js` apenas para mostrar, separadamente, leads unicos por origem e mes de criacao. O agregado nao contem nomes, telefones, mensagens ou IDs de leads.
+O quadro principal do painel de midia mostra resultados atribuidos por Meta Ads e Google Ads, que nao sao contatos unicos e nao devem ser somados. Logo abaixo, um bloco sempre visivel mostra as sete origens de leads unicos do Kommo em barras; a tabela expandida permite conferir mes a mes. Ambos usam `kommo-leads-2026.js`, separado dos resultados de plataformas. O agregado nao contem nomes, telefones, mensagens ou IDs de leads.
 
 ## Criterio da extracao arquivada
 
