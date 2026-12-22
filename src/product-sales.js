@@ -84,7 +84,7 @@ async function run(){
 
 export let productSync={status:'off'};
 export function startProductSync(){
-  if(process.env.RENDER!=='true'||config.kommo.subdomain!=='nacapital'||process.env.PRODUCT_SYNC_ENABLED==='false')return;
+  if(process.env.RENDER!=='true'||config.kommo.subdomain!=='nacapital'||process.env.PRODUCT_SYNC_ENABLED!=='true')return;
   async function cycle(){
     try{
       fs.mkdirSync(path.dirname(file),{recursive:true});
