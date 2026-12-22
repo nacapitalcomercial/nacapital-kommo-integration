@@ -711,7 +711,7 @@
       <div class="eyebrow">NaCapital mídia</div>
       <h1>Painel de mídia</h1>
       <p class="subtitle">Instagram, Meta Ads e Google Ads em uma só visão.</p>
-      <p class="source-note">Atualização manual. Dezembro parcial: Instagram, Google Ads e entrega das campanhas Meta até 20/12; conversas atribuídas no Meta auditadas até 13/12 e conversas do Kommo até 14/12.</p>
+      <p class="source-note">Atualização manual. Dezembro parcial: Instagram, Google Ads e entrega das campanhas Meta até 20/12; conversas atribuídas no Meta auditadas até 13/12 e metadados de conversas do Kommo até 20/12; leitura do conteúdo auditada até 14/12.</p>
       <details class="hero-methodology">
         <summary>Fontes e critérios</summary>
         <p>Janeiro a junho: Insights do perfil e exports mensais de anúncios. Julho: perfil até 23/07; anúncios até 31/07. Valores exibidos em mil são arredondados. A soma do alcance das campanhas não é deduplicada; não some relatórios sobrepostos.</p>
@@ -1458,15 +1458,7 @@ function getPreviousReachTarget(period) {
   return { value, period: targetPeriod, available: value > 0, approximate: profileRows.some((row) => row.approximate) };
 }
 
-const KOMMO_DECEMBER = {
-  period: "Dezembro 2026",
-  conversations: 59,
-  metaAdId: 15,
-  googleDeclared: 2,
-  referrals: 2,
-  commercialUnknown: 19,
-  otherOrInconclusive: 21,
-};
+const KOMMO_DECEMBER = { period: "Dezembro 2026" };
 
 function showKommoDecember(data) {
   return data.period === KOMMO_DECEMBER.period
@@ -1477,7 +1469,7 @@ function showKommoDecember(data) {
 function renderManagement(data) {
   const kommoDecember = showKommoDecember(data);
   byId("management-copy").textContent = kommoDecember
-    ? "WhatsApp comercial, auditoria de 01 a 14/12: 59 conversas distintas. Meta com ID de anúncio: 15; Google declarado: 2; indicação: 2; interesse comercial sem origem: 19; outros ou inconclusivos: 21. Amostra de leads ativos criados desde 15/12 ainda não foi conciliada com conversas e negócios encerrados; não foi somada aos 59. Instagram, Google Ads e entrega Meta têm dados até 20/12; as 17 conversas atribuídas no Meta estão auditadas até 13/12."
+    ? "WhatsApp comercial, metadados de 01 a 20/12: 100 conversas distintas, sendo 31 iniciadas de 15 a 20/12. Nesse intervalo: 4 indicações, 1 Instagram declarado sem comprovação de anúncio e 26 sem origem registrada nos campos do CRM. No mês: 15 com ID de anúncio Meta, 7 indicações e 1 Instagram declarado. A leitura do conteúdo das mensagens foi auditada até 14/12 e identificou 2 declarações de Google; não se deve interpretar campos vazios como tráfego direto. A tabela de leads criados usa extração separada de 15/12. Instagram, Google Ads e entrega Meta têm dados até 20/12; as 17 conversas atribuídas no Meta estão auditadas até 13/12."
     : data.period === "Janeiro 2026" ? "Janeiro completo: Instagram Insights do perfil, uma campanha Meta e três campanhas Google Ads com entrega." : data.period === "Fevereiro 2026" ? "Fevereiro completo: Instagram Insights do perfil, duas campanhas Meta e duas campanhas Google Ads com entrega." : data.period === "Março 2026" ? "Março completo: Instagram Insights do perfil, quatro campanhas Meta e duas campanhas Google Ads com entrega." : data.period === "Junho 2026" ? "Junho completo: Instagram Insights do perfil, Meta Ads sem entrega e Google Ads com tráfego, mas sem conversões atribuídas." : ["Abril 2026", "Maio 2026"].includes(data.period) ? `${data.period} completo: Instagram Insights do perfil; os exports de Meta Ads e Google Ads não registram entrega no mês.` : "Alcance do perfil, gasto de mídia e limites da atribuição de conversas no recorte selecionado.";
   if (data.period === GOOGLE_WEEKLY_PERIOD) {
     byId("management-period-label").textContent = data.period;
@@ -1511,7 +1503,7 @@ function renderManagement(data) {
     ` },
     { className: "management-card", html: `<span>Alcance do perfil no Meta Insights</span><strong>${julyPartialProfile || monthlyProfileApprox ? "≈ " : ""}${formatMetric(profileReach)}</strong><small>${data.period === "Janeiro 2026" ? "Meta Insights, 01 a 31/01; valor arredondado, não isola alcance orgânico." : data.period === "Fevereiro 2026" ? "Meta Insights, 01 a 28/02; valor arredondado, não isola alcance orgânico." : monthlyProfileApprox ? `Meta Insights, ${data.period === "Março 2026" ? "01 a 31/03" : data.period === "Abril 2026" ? "01 a 30/04" : data.period === "Maio 2026" ? "01 a 31/05" : data.period === "Dezembro 2026" ? "01 a 20/12" : "01 a 30/06"}; valor arredondado, não isola alcance orgânico.` : julyPartialProfile ? "Relatório secundário de 01 a 23/07; valor arredondado, não revalidado no export original." : "O relatório consultado não isola alcance orgânico."}</small>` },
     { className: "management-card", html: `<span>Gasto Meta Ads</span><strong>${data.billing.length && data.channel !== "Organico" && (data.campaign === "Todos" || data.paid.length) ? formatMetric(paidSpend, "currency") : "—"}</strong><small>${data.billing.length && data.channel !== "Organico" && (data.campaign === "Todos" || data.paid.length) ? "Gasto das campanhas no período selecionado; consultar fonte de cada recorte." : "Gasto não disponível para este filtro. Saldo disponível e pagamentos não equivalem ao consumo."}</small>` },
-    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length || verifiedZero ? formatMetric(attributed) : "—"}</strong><small>${verifiedZero ? `Zero conversas por mensagem iniciadas nas 24 linhas do export Meta de ${data.period.toLowerCase()}; não equivale ao total recebido no WhatsApp.` : data.period === "Dezembro 2026" && data.paid.length ? "Ads Manager: 17 conversas por mensagem iniciadas auditadas até 13/12, incluindo 1 atribuída a campanha sem gasto no período. Não equivale às 59 conversas distintas registradas no Kommo até 14/12." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
+    { className: "management-card", html: `<span>Conversas atribuídas pelo Meta</span><strong>${data.paid.length || verifiedZero ? formatMetric(attributed) : "—"}</strong><small>${verifiedZero ? `Zero conversas por mensagem iniciadas nas 24 linhas do export Meta de ${data.period.toLowerCase()}; não equivale ao total recebido no WhatsApp.` : data.period === "Dezembro 2026" && data.paid.length ? "Ads Manager: 17 conversas por mensagem iniciadas auditadas até 13/12, incluindo 1 atribuída a campanha sem gasto no período. Não equivale às 100 conversas distintas registradas nos metadados do Kommo até 20/12." : data.paid.length ? "Conversas por mensagem iniciadas atribuídas às campanhas no recorte. Não representa todas as conversas recebidas no WhatsApp." : "Sem dados de conversas atribuídas às campanhas neste recorte; o total do WhatsApp não foi conciliado."}</small>` },
   ];
   byId("management-cards").replaceChildren(...cards.map((card) => {
     const div = document.createElement("article");
