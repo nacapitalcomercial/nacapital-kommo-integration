@@ -1,4 +1,3 @@
-import {productSync, startProductSync} from "./product-sales.js";
 import express from "express";
 import { config } from "./config.js";
 import { KommoClient } from "./kommo-client.js";
@@ -94,7 +93,6 @@ app.get("/health", async (_req, res) => {
     const account = await kommo.getAccount();
     res.json({
       ok: true,
-      productSync,
       accountId: account?.id || null,
       subdomain: config.kommo.subdomain,
       webhookConfigured: Boolean(config.kommo.publicWebhookUrl),
@@ -383,7 +381,6 @@ app.post("/campaigns/indicacao/broadcast/prepare", async (req, res) => {
 });
 
 app.listen(config.port, () => {
-  startProductSync();
   followupScheduler.start();
   log(`NaCapital Kommo integration listening on port ${config.port}`);
 });
